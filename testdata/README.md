@@ -9,7 +9,9 @@ Planted problems, which the golden files in `expect/` record:
   - the typo "recieve" (spag);
   - "very unique" (style);
   - trailing spaces at the end of the first paragraph (lint);
-  - a GitHub token, made up, in inline code (secrets, redact).
+  - a made-up API key in inline code (secrets, redact). It's a generic
+    `api_key = "…"` assignment rather than a provider token such as `ghp_…`,
+    so GitHub's push protection doesn't block pushes of the fixture.
 
 Add one finding per checker when a plugin needs more than this, and list it here.
 
