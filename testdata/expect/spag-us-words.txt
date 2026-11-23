@@ -1,0 +1,7 @@
+exit: 0
+--- stdout
+{"kind":"problem","path":"findings/weak-password.md","line":21,"column":17,"rule":"spag/SpellCheck","level":"warning","message":"Did you mean to spell `screan` this way?","command":"spag","suggestions":["screen","stream","scream"],"end_column":22,"rev":"4ffa9f652ca57fc0"}
+--- stderr
+rpt-spag: findings/weak-password.md:21:17: warning: Did you mean to spell `screan` this way? [spag/SpellCheck]
+--- report
+--- out

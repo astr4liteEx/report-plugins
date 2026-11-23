@@ -18,11 +18,11 @@ func TestRead(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(it.Findings) != 3 || len(it.Pages) != 1 {
-		t.Fatalf("got %d findings, %d pages; want 3 and 1", len(it.Findings), len(it.Pages))
+	if len(it.Findings) != 4 || len(it.Pages) != 1 {
+		t.Fatalf("got %d findings, %d pages; want 4 and 1", len(it.Findings), len(it.Pages))
 	}
-	if got := len(it.Files()); got != 4 {
-		t.Errorf("Files: %d, want 4", got)
+	if got := len(it.Files()); got != 5 {
+		t.Errorf("Files: %d, want 5", got)
 	}
 	for _, f := range it.Files() {
 		if !filepath.IsAbs(f) {
@@ -52,7 +52,7 @@ func TestReadSkipsBrokenFiles(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(it.Findings) != 3 || len(it.Skipped) != 1 || it.Skipped[0].Rule != "readable" {
+	if len(it.Findings) != 4 || len(it.Skipped) != 1 || it.Skipped[0].Rule != "readable" {
 		t.Errorf("got %d findings, skipped %+v", len(it.Findings), it.Skipped)
 	}
 }

@@ -13,6 +13,12 @@ Planted problems, which the golden files in `expect/` record:
     `api_key = "…"` assignment rather than a provider token such as `ghp_…`,
     so GitHub's push protection doesn't block pushes of the fixture.
 
+- `findings/weak-password.md` (F-004, spag): "pasword" in the title and in the
+  image caption, "screan" in the caption. Its body is clean but full of what
+  the shipped word list and the hostname filter must accept: `SSO`, `nmap`,
+  `SSRF`, `IDOR`, `ffuf`, `OWASP ASVS`, and `sso.acme-web01.acme.local`. It
+  is lint-clean.
+
 Add one finding per checker when a plugin needs more than this, and list it here.
 
 `expect/<command>.jsonl` holds each plugin's golden output, sorted. Regenerate with `go run ./conformance -update` and review the diff.

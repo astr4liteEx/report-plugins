@@ -1,0 +1,11 @@
+exit: 0
+--- stdout
+{"kind":"problem","path":"findings/weak-password.md","line":21,"column":17,"rule":"spag/SpellCheck","level":"warning","message":"Did you mean to spell `screan` this way?","command":"spag","suggestions":["screen","stream","scream"],"end_column":22,"rev":"4ffa9f652ca57fc0"}
+{"kind":"problem","path":"findings/weak-password.md","line":21,"column":3,"rule":"spag/SpellCheck","level":"warning","message":"Did you mean to spell `pasword` this way?","command":"spag","suggestions":["password","passwords","pastor"],"end_column":9,"rev":"4ffa9f652ca57fc0"}
+{"kind":"problem","path":"findings/weak-password.md","line":3,"column":13,"rule":"spag/SpellCheck","level":"warning","message":"Did you mean to spell `pasword` this way?","command":"spag","suggestions":["password","passwords","pastor"],"end_column":19,"rev":"4ffa9f652ca57fc0"}
+--- stderr
+rpt-spag: findings/weak-password.md:21:17: warning: Did you mean to spell `screan` this way? [spag/SpellCheck]
+rpt-spag: findings/weak-password.md:21:3: warning: Did you mean to spell `pasword` this way? [spag/SpellCheck]
+rpt-spag: findings/weak-password.md:3:13: warning: Did you mean to spell `pasword` this way? [spag/SpellCheck]
+--- report
+--- out

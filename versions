@@ -6,6 +6,26 @@
 rpt-plugins: v0.1.0
 rpt: v0.2.0
 backends:
+  # rpt-spag. Linux uses the static (musl) builds.
+  harper-cli:
+    version: 3.3.0
+    assets:
+      linux/amd64:
+        url: https://github.com/Automattic/harper/releases/download/v3.3.0/harper-cli-x86_64-unknown-linux-musl.tar.gz
+        sha256: 8f5cb4deb60c6a85258973c7853d7d749c72a90cba9cbce5860f7e2ec0e5fcd0
+        path: harper-cli
+      linux/arm64:
+        url: https://github.com/Automattic/harper/releases/download/v3.3.0/harper-cli-aarch64-unknown-linux-musl.tar.gz
+        sha256: c03c7eeedae37967b69ee2f8ddf6e4a6015f2b10f7ebbe66cd9154916f41eced
+        path: harper-cli
+      darwin/amd64:
+        url: https://github.com/Automattic/harper/releases/download/v3.3.0/harper-cli-x86_64-apple-darwin.tar.gz
+        sha256: da52848619ffad5e36ad5a3e93801e665f78c3382b92270072ca8211ee13ec90
+        path: harper-cli
+      darwin/arm64:
+        url: https://github.com/Automattic/harper/releases/download/v3.3.0/harper-cli-aarch64-apple-darwin.tar.gz
+        sha256: 4f6ac66c5502debd526fb2217686eef506e361ee92e568f7676617f976b7d0a4
+        path: harper-cli
   # rpt-lint. Linux uses the static (musl) builds.
   rumdl:
     version: 0.3.5

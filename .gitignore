@@ -8,3 +8,6 @@ docs/agents/
 docs/adr/
 prototypes/
 .claude/
+
+# rpt's write lock, left by rpt commands run in the fixture
+.rpt-lock
