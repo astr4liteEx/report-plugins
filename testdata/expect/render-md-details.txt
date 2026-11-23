@@ -1,0 +1,185 @@
+exit: 0
+--- stdout
+--- stderr
+rpt-render-md: wrote $OUT/report.md: 6 findings, 1 page, 5 evidence files
+--- report
+--- out
++ evidence/F-003-login.png
+  + fixture evidence
++ evidence/F-004-reset.png
+  + fixture evidence
++ evidence/F-005-token.png
+  + fixture evidence
++ evidence/F-006-capture.txt
+  + [SMB] NTLMv2-SSP Client   : 10.0.0.23
+  + [SMB] NTLMv2-SSP Username : ACME\jsmith
+  + [SMB] NTLMv2-SSP Hash     : jsmith::ACME:1122334455667788:9F3A1C2B7D4E5F60718293A4B5C6D7E8:0101000000000000C0653150DE09D2010000000000000000
+  + 
+  + # secretsdump
+  + Administrator:500:aad3b435b51404eeaad3b435b51404ee:8846f7eaee8fb117ad06bdd830b7586c:::
+  + 
+  + # GetUserSPNs
+  + $krb5tgs$23$*svc_sql$ACME.LOCAL$MSSQLSvc/db01*$a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6$7f8e9d0c1b2a3948576a5b4c3d2e1f00aa
++ evidence/F-006-responder.png
+  + fixture evidence
++ report.md
+  + # Acme web test
+  + 
+  + **Client:** Acme Ltd  
+  + **Period:** 1-5 May 2026  
+  + **Author:** A. Tester
+  + 
+  + ## Summary
+  + 
+  + | Severity | Findings |
+  + | --- | ---: |
+  + | critical | 1 |
+  + | high | 2 |
+  + | medium | 2 |
+  + | low | 0 |
+  + | info | 1 |
+  + 
+  + | ID | Title | Severity | Targets |
+  + | --- | --- | --- | --- |
+  + | F-006 | Credentials captured on the internal network | critical | 10.0.1.0/24 |
+  + | F-003 | SQL injection in login | high | 10.0.0.5:443, 10.0.0.6:8443 |
+  + | F-005 | Github Token Exposed In Build Logs | high | 10.0.0.6:8443 |
+  + | F-001 | Reflected XSS in search | medium | 10.0.0.6:8443/tcp |
+  + | F-004 | Weak pasword policy on the SSO portal | medium | 10.0.0.5:443 |
+  + | F-002 | Weak TLS configuration | info |  |
+  + 
+  + ## F-006 Credentials captured on the internal network
+  + 
+  + **Severity:** critical  
+  + **Targets:** 10.0.1.0/24
+  + 
+  + ### Description
+  + 
+  + Poisoned name lookups gave us password hashes for domain users, and the
+  + database connection string in the wiki holds a password.
+  + 
+  + ### Remediation
+  + 
+  + Turn off LLMNR and NetBIOS name resolution, and move the password to a vault.
+  + 
+  + ### Proof of concept
+  + 
+  + ```http
+  + GET /wiki/db HTTP/1.1
+  + Authorization: Basic YWRtaW46UzNjcjN0UGFzcw==
+  + ```
+  + 
+  + The wiki page reads `postgres://admin:Pr0dPassw0rd!@db.acme.local:5432/app`. <!-- gitleaks:allow -->
+  + 
+  + ![captured hashes](evidence/F-006-responder.png)
+  + 
+  + ### Evidence
+  + 
+  + - [F-006-capture.txt](evidence/F-006-capture.txt)
+  + 
+  + ## F-003 SQL injection in login
+  + 
+  + **Severity:** high  
+  + **Targets:** 10.0.0.5:443, 10.0.0.6:8443
+  + 
+  + ### Description
+  + 
+  + The `user` parameter of `/login` is concatenated into a SQL query.
+  + 
+  + ### Remediation
+  + 
+  + Use parameterised queries.
+  + 
+  + ### Proof of concept
+  + 
+  + ```sh
+  + ## not a heading: inside a code fence
+  + curl -d "user=' OR 1=1--" https://10.0.0.5/login
+  + ```
+  + 
+  + ![login bypass](evidence/F-003-login.png)
+  + 
+  + ## F-005 Github Token Exposed In Build Logs
+  + 
+  + **Severity:** high  
+  + **Targets:** 10.0.0.6:8443
+  + 
+  + ### Description
+  + 
+  + During the pen test we found a Github token in the build logs of the
+  + Javascript front end. The SQLi in F-003 used it too. The token is listed
+  + on github.com and in the [GitHub Actions secrets](https://docs.github.com/actions).
+  + The build step runs `github-cli auth login --with-token`, which logs it.
+  + 
+  + ### Remediation
+  + 
+  + Rotate the token and mask it in GitHub Actions. For the rotation steps,
+  + [click here](https://docs.github.com/authentication).
+  + 
+  + ### Proof of concept
+  + 
+  + ![Github token in the build log](evidence/F-005-token.png)
+  + 
+  + ## F-001 Reflected XSS in search
+  + 
+  + **Severity:** medium  
+  + **Targets:** 10.0.0.6:8443/tcp
+  + 
+  + ### Description
+  + 
+  + The `q` parameter is reflected unescaped.
+  + 
+  + ### Remediation
+  + 
+  + Encode output.
+  + 
+  + ### Proof of concept
+  + 
+  + `/search?q=<script>alert(1)</script>`
+  + 
+  + ### References
+  + 
+  + - OWASP XSS Prevention Cheat Sheet
+  + 
+  + ## F-004 Weak pasword policy on the SSO portal
+  + 
+  + **Severity:** medium  
+  + **Targets:** 10.0.0.5:443
+  + 
+  + ### Description
+  + 
+  + The SSO portal at sso.acme-web01.acme.local accepts six-character passwords.
+  + We found it with nmap and Burp Suite while testing for SSRF and IDOR, and
+  + confirmed it against <https://10.0.0.5/reset> with ffuf.
+  + 
+  + ### Remediation
+  + 
+  + Require at least 12 characters, as OWASP ASVS asks.
+  + 
+  + ### Proof of concept
+  + 
+  + ![pasword reset screan](evidence/F-004-reset.png)
+  + 
+  + ## F-002 Weak TLS configuration
+  + 
+  + **Severity:** info
+  + 
+  + ### Description
+  + 
+  + TLS 1.0 is still enabled.
+  + 
+  + ### Remediation
+  + 
+  + Disable TLS 1.0 and 1.1.
+  + 
+  + ### Proof of concept
+  + 
+  + `nmap --script ssl-enum-ciphers -p 443 10.0.0.5`
+  + 
+  + ## Executive summary
+  + 
+  + The client asked us to test the login service. Users recieve a session
+  + token after login, and the design is very unique.  
+  + 
+  + During testing we found a deploy key in a public build log:
+  + `api_key = "q7Rz2Xv9Lm4Tk8Wb3Np6Hd1Yc5Fj0Gs"`.

@@ -1,0 +1,11 @@
+# rpt-render-md on the fixture's assembled report: report.md and the
+# evidence it shows, in $OUT; and with the engagement details given.
+runs:
+  - name: render-md
+    args: [--out, $OUT]
+    stdin: assemble
+  - name: render-md-details
+    args: [--out, $OUT, --title, Acme web test, --client, Acme Ltd, --period, 1-5 May 2026, --author, A. Tester]
+    stdin: assemble
+bad_setting:
+  author: 7

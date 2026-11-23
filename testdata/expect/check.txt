@@ -1,8 +1,8 @@
 exit: 1
 --- stdout
 {"kind":"problem","path":"findings/tls-weak.md","line":5,"rule":"scopeIDsExist","level":"error","message":"S-99 is not in scope.csv","command":"validate"}
-{"kind":"problem","path":"pages/P-001-executive-summary.md","line":7,"column":50,"rule":"lint/MD009","level":"warning","message":"3 trailing spaces found","command":"lint","rev":"46fcae6d57061922"}
 {"kind":"problem","path":"findings/github-token.md","line":19,"column":1,"rule":"lint/MD059","level":"warning","message":"Link text should be descriptive","command":"lint","rev":"3acebed41178ce08"}
+{"kind":"problem","path":"pages/P-001-executive-summary.md","line":7,"column":50,"rule":"lint/MD009","level":"warning","message":"3 trailing spaces found","command":"lint","rev":"46fcae6d57061922"}
 {"kind":"problem","path":"findings/cleartext-credentials.md","line":22,"column":22,"rule":"secrets/http-basic-auth","level":"error","message":"possible secret (http-basic-auth): YWRt…(24 chars)","command":"secrets","end_column":45,"rev":"e35aff7e54460052"}
 {"kind":"problem","path":"findings/cleartext-credentials.md","line":25,"column":39,"rule":"secrets/generic-credential-uri","level":"error","message":"possible secret (generic-credential-uri): (13 chars)","command":"secrets","end_column":51,"rev":"e35aff7e54460052"}
 {"kind":"problem","path":"pages/P-001-executive-summary.md","line":10,"column":13,"rule":"secrets/generic-api-key","level":"error","message":"possible secret (generic-api-key): q7Rz…(31 chars)","command":"secrets","end_column":43,"rev":"46fcae6d57061922"}
@@ -31,8 +31,8 @@ exit: 1
 {"kind":"problem","path":"pages/P-001-executive-summary.md","line":7,"column":38,"rule":"style/rpt.Absolutes","level":"warning","message":"'very unique' is absolute: drop the qualifier.","command":"style","end_column":48,"rev":"46fcae6d57061922"}
 --- stderr
 rpt: findings/tls-weak.md:5: S-99 is not in scope.csv
-rpt-lint: pages/P-001-executive-summary.md:7:50: warning: 3 trailing spaces found [lint/MD009]
 rpt-lint: findings/github-token.md:19:1: warning: Link text should be descriptive [lint/MD059]
+rpt-lint: pages/P-001-executive-summary.md:7:50: warning: 3 trailing spaces found [lint/MD009]
 rpt-secrets: 4 images not scanned (rpt-secrets reads text, not images)
 rpt-secrets: findings/cleartext-credentials.md:22:22: possible secret (http-basic-auth): YWRt…(24 chars) [secrets/http-basic-auth]
 rpt-secrets: findings/cleartext-credentials.md:25:39: possible secret (generic-credential-uri): (13 chars) [secrets/generic-credential-uri]
