@@ -1,0 +1,40 @@
+exit: 0
+--- stdout
+{"kind":"finding","id":"F-002","title":"Weak TLS configuration","targets":[{"scope":"S-99"}],"severity":"info","path":"findings/tls-weak.md","rev":"b0231f3fcff80c1e","sections":{"description":"TLS 1.0 is still enabled.","poc":"`nmap --script ssl-enum-ciphers -p 443 10.0.0.5`\n\n![TLS 1.0 handshake](evidence/F-002-01-tls-1-0-handshake.png)","remediation":"Disable TLS 1.0 and 1.1."},"evidence":["evidence/F-002-01-tls-1-0-handshake.png"],"assets":[{"ref":"evidence/F-002-01-tls-1-0-handshake.png","path":"findings/evidence/F-002-01-tls-1-0-handshake.png","file":"$REPORT/findings/evidence/F-002-01-tls-1-0-handshake.png","source":"frontmatter","media_type":"image/png"},{"ref":"evidence/F-002-01-tls-1-0-handshake.png","path":"findings/evidence/F-002-01-tls-1-0-handshake.png","file":"$REPORT/findings/evidence/F-002-01-tls-1-0-handshake.png","source":"body","media_type":"image/png","text":"TLS 1.0 handshake","image":true}]}
+--- stderr
+rpt-screenshot: added to F-002 poc: ![TLS 1.0 handshake](evidence/F-002-01-tls-1-0-handshake.png)
+--- report
++ .rpt-lock
++ findings/evidence/F-002-01-tls-1-0-handshake.png (69 bytes, sha256 b1ff9c8ea3a780bad09b346c423d2d0e46815926879b18e841d928376a946640)
+~ findings/tls-weak.md
+  @ line 7
+  - ---
+  - 
+  - ## Description
+  - 
+  - TLS 1.0 is still enabled.
+  - 
+  - ## Remediation
+  - 
+  - Disable TLS 1.0 and 1.1.
+  - 
+  - ## Proof of concept
+  - 
+  - `nmap --script ssl-enum-ciphers -p 443 10.0.0.5`
+  + evidence: [evidence/F-002-01-tls-1-0-handshake.png]
+  + ---
+  + 
+  + ## Description
+  + 
+  + TLS 1.0 is still enabled.
+  + 
+  + ## Remediation
+  + 
+  + Disable TLS 1.0 and 1.1.
+  + 
+  + ## Proof of concept
+  + 
+  + `nmap --script ssl-enum-ciphers -p 443 10.0.0.5`
+  + 
+  + ![TLS 1.0 handshake](evidence/F-002-01-tls-1-0-handshake.png)
+--- out

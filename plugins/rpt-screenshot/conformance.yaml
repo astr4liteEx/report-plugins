@@ -1,0 +1,14 @@
+# rpt-screenshot on the fixture: a 1x1 PNG (testdata/shot.png) added to
+# F-002 and linked in its PoC, to P-001's body, and to F-002 unlinked.
+# The clipboard needs a desktop, so main_test.go covers it with fakes.
+runs:
+  - name: screenshot
+    args: [F-002, --caption, TLS 1.0 handshake, $TESTDATA/shot.png]
+  - name: screenshot-page
+    args: [P-001, --caption, Overview, $TESTDATA/shot.png]
+  - name: screenshot-no-link
+    args: [F-002, --caption, Raw capture, --no-link, $TESTDATA/shot.png]
+  - name: screenshot-dry-run
+    args: [F-002, --caption, TLS 1.0 handshake, --dry-run, $TESTDATA/shot.png]
+bad_setting:
+  max_size: huge
