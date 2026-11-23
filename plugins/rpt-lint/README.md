@@ -82,5 +82,6 @@ A finding rpt can't read is skipped with a notice on stderr; `rpt validate` repo
 ## Limits
 
 - `--diff` shows every fix rumdl has for the rules that are on, including problems an `ignore` entry silences.
+- MD059 (link text like "click here") overlaps rpt-style's `rpt.ClickHere`.
 - Fixes that change the frontmatter or headings can't go through rpt's commands, so rpt-lint never applies fixes itself.
 - Linux is tested. The darwin builds are provided but untested. Windows isn't supported.

@@ -1,0 +1,7 @@
+# Absolute adjectives don't take degrees.
+extends: existence
+message: "'%s' is absolute: drop the qualifier."
+level: warning
+ignorecase: true
+tokens:
+  - (?:very|quite|rather|more|most|extremely|completely|totally|fairly) (?:unique|impossible)

@@ -1,7 +1,9 @@
 exit: 0
 --- stdout
+{"kind":"problem","path":"findings/github-token.md","line":19,"column":1,"rule":"lint/MD059","level":"warning","message":"Link text should be descriptive","command":"lint","rev":"3acebed41178ce08"}
 {"kind":"problem","path":"pages/P-001-executive-summary.md","line":7,"column":50,"rule":"lint/MD009","level":"warning","message":"3 trailing spaces found","command":"lint","rev":"46fcae6d57061922"}
 --- stderr
+rpt-lint: findings/github-token.md:19:1: warning: Link text should be descriptive [lint/MD059]
 rpt-lint: pages/P-001-executive-summary.md:7:50: warning: 3 trailing spaces found [lint/MD009]
 --- report
 --- out

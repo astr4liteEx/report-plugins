@@ -1,0 +1,11 @@
+# Pentest wording: the full term reads better in a client's report.
+extends: substitution
+message: "Use '%s' instead of '%s'."
+level: warning
+ignorecase: true
+swap:
+  'pen[- ]?test': penetration test
+  'pen[- ]?tests': penetration tests
+  'pen[- ]?tester': penetration tester
+  'pen[- ]?testers': penetration testers
+  'pen[- ]?testing': penetration testing

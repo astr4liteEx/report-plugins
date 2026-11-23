@@ -1,11 +1,19 @@
 exit: 0
 --- stdout
+{"kind":"problem","path":"findings/github-token.md","line":11,"column":32,"rule":"spag/OrthographicConsistency","level":"warning","message":"The canonical dictionary spelling is `GitHub`.","command":"spag","suggestions":["GitHub"],"end_column":37,"rev":"3acebed41178ce08"}
+{"kind":"problem","path":"findings/github-token.md","line":12,"column":1,"rule":"spag/OrthographicConsistency","level":"warning","message":"The canonical dictionary spelling is `JavaScript`.","command":"spag","suggestions":["JavaScript"],"end_column":10,"rev":"3acebed41178ce08"}
+{"kind":"problem","path":"findings/github-token.md","line":23,"column":3,"rule":"spag/OrthographicConsistency","level":"warning","message":"The canonical dictionary spelling is `GitHub`.","command":"spag","suggestions":["GitHub"],"end_column":8,"rev":"3acebed41178ce08"}
+{"kind":"problem","path":"findings/github-token.md","line":3,"column":8,"rule":"spag/OrthographicConsistency","level":"warning","message":"The canonical dictionary spelling is `GitHub`.","command":"spag","suggestions":["GitHub"],"end_column":13,"rev":"3acebed41178ce08"}
 {"kind":"problem","path":"findings/weak-password.md","line":21,"column":17,"rule":"spag/SpellCheck","level":"warning","message":"Did you mean to spell `screan` this way?","command":"spag","suggestions":["screen","stream","scream"],"end_column":22,"rev":"4ffa9f652ca57fc0"}
 {"kind":"problem","path":"findings/weak-password.md","line":21,"column":3,"rule":"spag/SpellCheck","level":"warning","message":"Did you mean to spell `pasword` this way?","command":"spag","suggestions":["password","passwords","pastor"],"end_column":9,"rev":"4ffa9f652ca57fc0"}
 {"kind":"problem","path":"findings/weak-password.md","line":3,"column":13,"rule":"spag/SpellCheck","level":"warning","message":"Did you mean to spell `pasword` this way?","command":"spag","suggestions":["password","passwords","pastor"],"end_column":19,"rev":"4ffa9f652ca57fc0"}
 {"kind":"problem","path":"pages/P-001-executive-summary.md","line":6,"column":54,"rule":"spag/SpellCheck","level":"warning","message":"Did you mean to spell `recieve` this way?","command":"spag","suggestions":["receive","relieve","recipe"],"end_column":60,"rev":"46fcae6d57061922"}
 {"kind":"problem","path":"pages/P-001-executive-summary.md","line":7,"column":38,"rule":"spag/VeryUnique","level":"warning","message":"`Unique` is absolute, so consider using `unique` alone or a more precise adjective such as `special`, `rare`, or `unusual`.","command":"spag","suggestions":["very special","very rare","very unusual","unique"],"end_column":48,"rev":"46fcae6d57061922"}
 --- stderr
+rpt-spag: findings/github-token.md:11:32: warning: The canonical dictionary spelling is `GitHub`. [spag/OrthographicConsistency]
+rpt-spag: findings/github-token.md:12:1: warning: The canonical dictionary spelling is `JavaScript`. [spag/OrthographicConsistency]
+rpt-spag: findings/github-token.md:23:3: warning: The canonical dictionary spelling is `GitHub`. [spag/OrthographicConsistency]
+rpt-spag: findings/github-token.md:3:8: warning: The canonical dictionary spelling is `GitHub`. [spag/OrthographicConsistency]
 rpt-spag: findings/weak-password.md:21:17: warning: Did you mean to spell `screan` this way? [spag/SpellCheck]
 rpt-spag: findings/weak-password.md:21:3: warning: Did you mean to spell `pasword` this way? [spag/SpellCheck]
 rpt-spag: findings/weak-password.md:3:13: warning: Did you mean to spell `pasword` this way? [spag/SpellCheck]

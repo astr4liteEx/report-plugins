@@ -19,6 +19,14 @@ Planted problems, which the golden files in `expect/` record:
   `SSRF`, `IDOR`, `ffuf`, `OWASP ASVS`, and `sso.acme-web01.acme.local`. It
   is lint-clean.
 
+- `findings/github-token.md` (F-005, style): "Github" and Title Case in the
+  title, "pen test", "Github", "Javascript" and "SQLi" in prose, a
+  "click here" link (lint's MD059 flags it too), the heading
+  `## Proof of Concept`, and "Github" in the caption. What must stay quiet:
+  `github.com` in prose, the URLs, the `github-cli` code span, and the
+  correct "GitHub Actions". Harper's OrthographicConsistency also flags
+  "Github" and "Javascript" (spag).
+
 Add one finding per checker when a plugin needs more than this, and list it here.
 
 `expect/<command>.jsonl` holds each plugin's golden output, sorted. Regenerate with `go run ./conformance -update` and review the diff.

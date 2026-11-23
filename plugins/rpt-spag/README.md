@@ -107,5 +107,5 @@ A finding rpt can't read is skipped with a notice on stderr; `rpt validate` repo
 
 - rpt-spag is a safety net, not a proofreader. Harper misses some subject-verb agreement errors (`before it fetch`, `the developers has fixed`).
 - It never fixes anything. Harper's suggestions are in each problem's `suggestions`.
-- Harper's word-choice rules overlap a little with rpt-style (both flag "very unique").
+- Harper's rules overlap a little with rpt-style: both flag "very unique", and Harper's `OrthographicConsistency` flags product names like "Github" as rpt-style's `rpt.Products` does. Turn one off with `disable` if the doubles bother you.
 - Linux is tested. The darwin builds are provided but untested. Windows isn't supported.

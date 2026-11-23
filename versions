@@ -46,3 +46,23 @@ backends:
         url: https://github.com/rvben/rumdl/releases/download/v0.3.5/rumdl-v0.3.5-aarch64-apple-darwin.tar.gz
         sha256: 7caeb6c0264970479c0c0185c936463255b7b6048e675a647dfbebab337f91fe
         path: rumdl
+  # rpt-style.
+  vale:
+    version: 3.27.0
+    assets:
+      linux/amd64:
+        url: https://github.com/vale-cli/vale/releases/download/v3.27.0/vale_3.27.0_Linux_64-bit.tar.gz
+        sha256: c80d62f6bce87b81843ac5b512a26e63213927b957adba0a64fc594570da2000
+        path: vale
+      linux/arm64:
+        url: https://github.com/vale-cli/vale/releases/download/v3.27.0/vale_3.27.0_Linux_arm64.tar.gz
+        sha256: dcaee812fd892c5750702d16ed348a1f7113be57c73cf36fe9e016c789cae6e2
+        path: vale
+      darwin/amd64:
+        url: https://github.com/vale-cli/vale/releases/download/v3.27.0/vale_3.27.0_macOS_64-bit.tar.gz
+        sha256: 0288ab603ee6d67240ac5b97e67b0915efcfc28bb33f212a885110a2a5a6e2bc
+        path: vale
+      darwin/arm64:
+        url: https://github.com/vale-cli/vale/releases/download/v3.27.0/vale_3.27.0_macOS_arm64.tar.gz
+        sha256: 91bcd6352a832e5995a61dde73ee6367c5006669c6efa4091e0404ec8d7dd7e3
+        path: vale

@@ -62,6 +62,8 @@ type Crashed struct {
 	Stderr string
 }
 
+func (e *Crashed) Unwrap() error { return e.Err }
+
 func (e *Crashed) Error() string {
 	msg := fmt.Sprintf("%s failed: %v", e.Name, e.Err)
 	if l := firstLine(e.Stderr); l != "" {
@@ -152,7 +154,7 @@ type Opts struct {
 	Env []string
 	// Stage, when set, is called with the working folder before the
 	// backend starts, to write the config, word list or staged files the
-	// call passes explicitly.
+	// call passes explicitly. Run returns its error unchanged.
 	Stage func(dir string) error
 	// Timeout overrides the package Timeout.
 	Timeout time.Duration
@@ -197,7 +199,7 @@ func (b *Backend) Run(ctx context.Context, opts Opts) (Result, error) {
 	}
 	if opts.Stage != nil {
 		if err := opts.Stage(work); err != nil {
-			return Result{}, &Crashed{Name: b.Name, Err: fmt.Errorf("staging: %w", err)}
+			return Result{}, err // the caller's own error, as it gave it
 		}
 	}
 	timeout := cmp(opts.Timeout, Timeout)

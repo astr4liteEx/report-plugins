@@ -1,0 +1,7 @@
+# "SQLi" is shorthand; prose says what it is.
+extends: substitution
+message: "Use '%s' instead of '%s' in prose."
+level: warning
+ignorecase: false
+swap:
+  SQLi: SQL injection

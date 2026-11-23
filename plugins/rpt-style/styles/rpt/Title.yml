@@ -1,0 +1,96 @@
+# The finding or page title in sentence case, like the headings.
+extends: capitalization
+message: "Use sentence case for the title '%s'."
+level: warning
+scope: text.frontmatter.title
+match: $sentence
+exceptions:
+  # Acronyms and initialisms
+  - AD
+  - AI
+  - API
+  - APIs
+  - ASVS
+  - AWS
+  - CORS
+  - CSP
+  - CSRF
+  - CVE
+  - CVSS
+  - CWE
+  - DNS
+  - GCP
+  - HSTS
+  - HTML
+  - HTTP
+  - HTTPS
+  - IAM
+  - ID
+  - IDOR
+  - IDs
+  - IMDS
+  - IP
+  - JSON
+  - JWT
+  - LDAP
+  - MFA
+  - NTLM
+  - OAuth
+  - OIDC
+  - OWASP
+  - PDF
+  - PHP
+  - RCE
+  - RDP
+  - SAML
+  - SMB
+  - SQL
+  - SSH
+  - SSO
+  - SSRF
+  - SSTI
+  - TLS
+  - TOTP
+  - UI
+  - URL
+  - URLs
+  - VPN
+  - XML
+  - XSS
+  - XXE
+  # Products and names, including multi-word ones
+  - Active Directory
+  - Android
+  - Apache
+  - Azure
+  - Azure AD
+  - Burp Collaborator
+  - Burp Suite
+  - Docker
+  - Entra ID
+  - GitHub
+  - GitHub Actions
+  - GitLab
+  - Google
+  - Google Cloud
+  - iOS
+  - Java
+  - JavaScript
+  - Jenkins
+  - Kerberos
+  - Kubernetes
+  - Linux
+  - macOS
+  - Microsoft
+  - Microsoft 365
+  - MySQL
+  - Node.js
+  - Okta
+  - PostgreSQL
+  - PowerShell
+  - Python
+  - Redis
+  - SharePoint
+  - TypeScript
+  - Windows
+  - WordPress

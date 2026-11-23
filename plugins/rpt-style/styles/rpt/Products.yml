@@ -1,0 +1,16 @@
+# Product names as their makers write them. Domain names (github.com) are
+# left alone.
+extends: substitution
+message: "Use '%s' instead of '%s'."
+level: warning
+ignorecase: false
+swap:
+  '[Gg]ithub(?![.]com)': GitHub
+  '[Gg]itlab(?![.]com)': GitLab
+  '[Jj]avascript': JavaScript
+  '[Tt]ypescript': TypeScript
+  '[Pp]owershell': PowerShell
+  '[Ww]ordpress(?![.](?:com|org))': WordPress
+  '[Pp]ostgresql|PostgreSql|postgreSQL': PostgreSQL
+  '[Mm]ysql': MySQL
+  'MacOS|MacOs': macOS

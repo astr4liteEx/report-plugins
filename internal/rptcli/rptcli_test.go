@@ -9,20 +9,32 @@ import (
 	"github.com/astr4liteEx/rpt-plugins/internal/rpttest"
 )
 
+// mdFiles counts the .md files in the fixture copy's folder, so the tests
+// keep up as the fixture gains findings and pages.
+func mdFiles(t *testing.T, root, dir string) int {
+	t.Helper()
+	m, err := filepath.Glob(filepath.Join(root, dir, "*.md"))
+	if err != nil || len(m) == 0 {
+		t.Fatalf("no %s in the fixture: %v", dir, err)
+	}
+	return len(m)
+}
+
 func TestRead(t *testing.T) {
 	rpttest.Rpt(t)
 	root := rpttest.Report(t)
 	ctx := context.Background()
+	findings, pages := mdFiles(t, root, "findings"), mdFiles(t, root, "pages")
 
 	it, err := Read(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(it.Findings) != 4 || len(it.Pages) != 1 {
-		t.Fatalf("got %d findings, %d pages; want 4 and 1", len(it.Findings), len(it.Pages))
+	if len(it.Findings) != findings || len(it.Pages) != pages {
+		t.Fatalf("got %d findings, %d pages; want %d and %d", len(it.Findings), len(it.Pages), findings, pages)
 	}
-	if got := len(it.Files()); got != 5 {
-		t.Errorf("Files: %d, want 5", got)
+	if got := len(it.Files()); got != findings+pages {
+		t.Errorf("Files: %d, want %d", got, findings+pages)
 	}
 	for _, f := range it.Files() {
 		if !filepath.IsAbs(f) {
@@ -45,6 +57,7 @@ func TestRead(t *testing.T) {
 func TestReadSkipsBrokenFiles(t *testing.T) {
 	rpttest.Rpt(t)
 	root := rpttest.Report(t)
+	findings := mdFiles(t, root, "findings")
 	if err := os.WriteFile(filepath.Join(root, "findings", "broken.md"), []byte("---\nid: [\n---\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -52,7 +65,7 @@ func TestReadSkipsBrokenFiles(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(it.Findings) != 4 || len(it.Skipped) != 1 || it.Skipped[0].Rule != "readable" {
+	if len(it.Findings) != findings || len(it.Skipped) != 1 || it.Skipped[0].Rule != "readable" {
 		t.Errorf("got %d findings, skipped %+v", len(it.Findings), it.Skipped)
 	}
 }
