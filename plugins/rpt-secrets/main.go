@@ -6,7 +6,9 @@
 // It scans finding and page files whole (frontmatter, sections and code
 // blocks, where pasted output hides secrets) and the text evidence they
 // link. Images aren't scanned. A secret is never printed: messages give a
-// masked preview, and the allow list holds SHA-256 hashes.
+// masked preview, and the allow list holds SHA-256 hashes. The scanning is
+// the checks tool's (checks secrets); this plugin reads the report through
+// rpt and applies x-secrets.
 package main
 
 import (
@@ -16,15 +18,17 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"os"
 	"slices"
 	"strings"
 
 	"github.com/astr4liteEx/rpt/sdk"
 
+	"github.com/astr4liteEx/checks/backend"
+	"github.com/astr4liteEx/checks/doc"
+	leaks "github.com/astr4liteEx/checks/secrets"
+
 	rptplugins "github.com/astr4liteEx/rpt-plugins"
-	"github.com/astr4liteEx/rpt-plugins/internal/backend"
-	"github.com/astr4liteEx/rpt-plugins/internal/leaks"
+	"github.com/astr4liteEx/rpt-plugins/internal/checker"
 	"github.com/astr4liteEx/rpt-plugins/internal/problems"
 	"github.com/astr4liteEx/rpt-plugins/internal/rptcli"
 	"github.com/astr4liteEx/rpt-plugins/internal/settings"
@@ -34,7 +38,7 @@ const command = "secrets"
 
 // MaxEvidence is the largest text evidence file scanned; a bigger one gets
 // the warning secrets/evidenceTooLarge.
-const MaxEvidence = 10 << 20
+const MaxEvidence = leaks.MaxEvidence
 
 // ownRules are rpt-secrets' rules, as opposed to betterleaks'.
 var ownRules = []string{"inlineAllow", "evidenceTooLarge"}
@@ -74,12 +78,6 @@ func main() {
 	}})
 }
 
-// input is one file to scan.
-type input struct {
-	rel, rev string
-	data     []byte
-}
-
 func run(ctx context.Context, d sdk.Description, args []string, stdout, stderr io.Writer) int {
 	out := problems.New(command, stdout, stderr)
 	var ids []string
@@ -110,11 +108,11 @@ func run(ctx context.Context, d sdk.Description, args []string, stdout, stderr i
 	}
 	out.Strict = strict || cfg.Strict
 	scanEvidence := !noEvidence && (cfg.Evidence == nil || *cfg.Evidence)
-	checker := settings.Checker{Disable: cfg.Disable, Enable: cfg.Enable}
+	chk := settings.Checker{Disable: cfg.Disable, Enable: cfg.Enable}
 	var disabled []string
 	for _, r := range cfg.Disable {
 		r = strings.TrimPrefix(r, command+"/")
-		if checker.Disabled(command, r) && !slices.Contains(ownRules, r) {
+		if chk.Disabled(command, r) && !slices.Contains(ownRules, r) {
 			disabled = append(disabled, r)
 		}
 	}
@@ -142,32 +140,13 @@ func run(ctx context.Context, d sdk.Description, args []string, stdout, stderr i
 		out.Pass(p)
 	}
 
-	var inputs []input
+	docs, err := checker.Docs(out, root, items, checker.Opts{})
+	if err != nil {
+		return out.Fail("%v", err)
+	}
 	var owners []string
-	readFile := func(id, rev string, l *sdk.Lines) error {
-		if l == nil || l.File == "" {
-			return nil
-		}
-		b, err := os.ReadFile(l.File)
-		if errors.Is(err, os.ErrNotExist) {
-			return nil // gone since rpt listed it
-		}
-		if err != nil {
-			return err
-		}
-		inputs = append(inputs, input{rel: rptcli.Rel(root, l.File), rev: rev, data: b})
-		owners = append(owners, id)
-		return nil
-	}
-	for _, f := range items.Findings {
-		if err := readFile(f.ID, f.Rev, f.Lines); err != nil {
-			return out.Fail("%v", err)
-		}
-	}
-	for _, p := range items.Pages {
-		if err := readFile(p.ID, p.Rev, p.Lines); err != nil {
-			return out.Fail("%v", err)
-		}
+	for _, d := range docs {
+		owners = append(owners, d.ID)
 	}
 	var found []sdk.Problem
 	if scanEvidence && len(owners) > 0 {
@@ -175,17 +154,22 @@ func run(ctx context.Context, d sdk.Description, args []string, stdout, stderr i
 		if err != nil {
 			return out.Fail("%v", err)
 		}
-		more, images, tooLarge := evidenceInputs(root, ev)
-		inputs = append(inputs, more...)
-		found = append(found, tooLarge...)
-		if images > 0 {
-			out.Notice("%s not scanned (rpt-secrets reads text, not images)", plural(images, "image"))
+		got := leaks.EvidenceDocs(ev, func(abs string) string { return rptcli.Rel(root, abs) })
+		docs = append(docs, got.Docs...)
+		for _, l := range got.TooLarge {
+			found = append(found, sdk.Problem{
+				Path: l.Path, Rule: command + "/evidenceTooLarge", Level: sdk.Warning,
+				Message: fmt.Sprintf("not scanned: %d MiB, over the %d MiB limit; check it by hand", l.Size>>20, MaxEvidence>>20),
+			})
+		}
+		if got.Images > 0 {
+			out.Notice("%s not scanned (rpt-secrets reads text, not images)", plural(got.Images, "image"))
 		}
 	}
 
 	var data [][]byte
-	for _, in := range inputs {
-		data = append(data, in.data)
+	for _, d := range docs {
+		data = append(data, d.Text)
 	}
 	ls, err := leaks.Scan(ctx, bl, data, disabled)
 	if u, ok := errors.AsType[*leaks.UnknownRules](err); ok {
@@ -196,7 +180,7 @@ func run(ctx context.Context, d sdk.Description, args []string, stdout, stderr i
 	}
 
 	if hash {
-		return printHashes(stdout, inputs, ls)
+		return printHashes(stdout, docs, ls)
 	}
 
 	allowed := map[string]bool{}
@@ -209,20 +193,20 @@ func run(ctx context.Context, d sdk.Description, args []string, stdout, stderr i
 			nAllowed++
 			continue
 		}
-		found = append(found, leakProblem(inputs[l.Input], l))
+		found = append(found, leakProblem(docs[l.Input], l))
 	}
-	for _, in := range inputs {
-		for _, off := range leaks.AllowMarkers(in.data) {
-			line, col := leaks.LineCol(in.data, off)
+	for _, d := range docs {
+		for _, off := range leaks.AllowMarkers(d.Text) {
+			line, col := leaks.LineCol(d.Text, off)
 			found = append(found, sdk.Problem{
-				Path: in.rel, Line: line, Column: col, Rule: command + "/inlineAllow", Level: sdk.Warning,
+				Path: d.Path, Line: line, Column: col, Rule: command + "/inlineAllow", Level: sdk.Warning,
 				Message: "an allow comment has no effect in rpt-secrets; accept a value with x-secrets.allow (rpt secrets --hash prints its hash)",
-				Rev:     in.rev,
+				Rev:     d.Rev,
 			})
 		}
 	}
 	loaded.Levels(found)
-	kept, sum := checker.Filter(command, found, settings.Context{})
+	kept, sum := chk.Filter(command, found, settings.Context{})
 	for _, p := range kept {
 		out.Add(p)
 	}
@@ -239,66 +223,8 @@ func run(ctx context.Context, d sdk.Description, args []string, stdout, stderr i
 	return out.Flush()
 }
 
-// evidenceInputs reads the text evidence the references name, once per
-// file. It counts images and other binaries, which it skips, and gives a
-// warning for text too large to scan.
-func evidenceInputs(root string, ev []sdk.Evidence) ([]input, int, []sdk.Problem) {
-	var out []input
-	var tooLarge []sdk.Problem
-	seen := map[string]bool{}
-	images := 0
-	for _, e := range ev {
-		if e.File == "" || !e.Exists || seen[e.File] {
-			continue
-		}
-		seen[e.File] = true
-		st, err := os.Stat(e.File)
-		if err != nil || !st.Mode().IsRegular() {
-			continue
-		}
-		rel := rptcli.Rel(root, e.File)
-		head, err := readHead(e.File, 8192)
-		if err != nil {
-			continue
-		}
-		// rpt's media type (from the extension, else the content) first:
-		// an image is never scanned, whatever its bytes look like.
-		if strings.HasPrefix(e.MediaType, "image/") || !leaks.IsText(head) {
-			images++
-			continue
-		}
-		if st.Size() > MaxEvidence {
-			tooLarge = append(tooLarge, sdk.Problem{
-				Path: rel, Rule: command + "/evidenceTooLarge", Level: sdk.Warning,
-				Message: fmt.Sprintf("not scanned: %d MiB, over the %d MiB limit; check it by hand", st.Size()>>20, MaxEvidence>>20),
-			})
-			continue
-		}
-		b, err := os.ReadFile(e.File)
-		if err != nil {
-			continue
-		}
-		out = append(out, input{rel: rel, data: b})
-	}
-	return out, images, tooLarge
-}
-
-func readHead(path string, n int) ([]byte, error) {
-	f, err := os.Open(path)
-	if err != nil {
-		return nil, err
-	}
-	defer f.Close()
-	buf := make([]byte, n)
-	k, err := io.ReadFull(f, buf)
-	if err != nil && !errors.Is(err, io.ErrUnexpectedEOF) && !errors.Is(err, io.EOF) {
-		return nil, err
-	}
-	return buf[:k], nil
-}
-
 // leakProblem is the error for one secret. It never holds the secret.
-func leakProblem(in input, l leaks.Leak) sdk.Problem {
+func leakProblem(d *doc.Doc, l leaks.Leak) sdk.Problem {
 	msg := fmt.Sprintf("possible secret (%s): %s", l.Rule, leaks.Preview(l.Secret))
 	if l.Encoded {
 		msg += ", encoded"
@@ -307,8 +233,8 @@ func leakProblem(in input, l leaks.Leak) sdk.Problem {
 		msg += "; also matched " + strings.Join(l.Others, ", ")
 	}
 	p := sdk.Problem{
-		Path: in.rel, Line: l.Line, Column: l.Column, Rule: command + "/" + l.Rule,
-		Level: sdk.Error, Message: msg, Rev: in.rev,
+		Path: d.Path, Line: l.Line, Column: l.Column, Rule: command + "/" + l.Rule,
+		Level: sdk.Error, Message: msg, Rev: d.Rev,
 	}
 	if l.EndLine == l.Line {
 		p.EndColumn = l.EndColumn
@@ -318,10 +244,10 @@ func leakProblem(in input, l leaks.Leak) sdk.Problem {
 
 // printHashes writes one line per secret for the allow list: its hash,
 // rule, place and preview, in file order.
-func printHashes(w io.Writer, inputs []input, ls []leaks.Leak) int {
-	slices.SortStableFunc(ls, func(a, b leaks.Leak) int { return strings.Compare(inputs[a.Input].rel, inputs[b.Input].rel) })
+func printHashes(w io.Writer, docs []*doc.Doc, ls []leaks.Leak) int {
+	slices.SortStableFunc(ls, func(a, b leaks.Leak) int { return strings.Compare(docs[a.Input].Path, docs[b.Input].Path) })
 	for _, l := range ls {
-		fmt.Fprintf(w, "%s  %s:%d:%d  %s  %s\n", leaks.Hash(l.Secret), inputs[l.Input].rel, l.Line, l.Column, l.Rule, leaks.Preview(l.Secret))
+		fmt.Fprintf(w, "%s  %s:%d:%d  %s  %s\n", leaks.Hash(l.Secret), docs[l.Input].Path, l.Line, l.Column, l.Rule, leaks.Preview(l.Secret))
 	}
 	return problems.ExitOK
 }

@@ -4,7 +4,7 @@
 
 ## Backend
 
-rpt-style wraps [Vale](https://vale.sh) **3.27.0** (MIT licence), pinned in the repo's `versions` file. A house style needs rules a team writes and shares, and Vale is built for exactly that: its styles are folders of YAML rules, and many teams already have one. Harper (rpt-spag) and rumdl (rpt-lint) can't express such rules.
+rpt-style wraps [Vale](https://vale.sh) **3.27.0** (MIT licence), pinned in the [checks](../../../checks) tool's `versions` file. The checking itself is checks' (`checks lint`, `spell`, `style`, `secrets`); this plugin reads the report through rpt and applies its `x-` settings. A house style needs rules a team writes and shares, and Vale is built for exactly that: its styles are folders of YAML rules, and many teams already have one. Harper (rpt-spag) and rumdl (rpt-lint) can't express such rules.
 
 rpt-style writes Vale's whole config for each run, so a `.vale.ini` in the report, Vale's global config in `~/.config/vale`, and `VALE_*` variables never apply. Vale runs in a throwaway folder with a clean environment, and rpt-style never downloads styles (no `vale sync`). Vale takes about 10 ms per run.
 
@@ -14,7 +14,7 @@ rpt-style writes Vale's whole config for each run, so a `.vale.ini` in the repor
 rpt plugins-setup backends
 ```
 
-This downloads Vale, checks its sha256 against the pin, and installs it in `~/.local/share/rpt-plugins/backends/vale-3.27.0/`. rpt-style looks for it in `$RPT_PLUGINS_BACKENDS`, then that folder, then `PATH`. A Vale from `PATH` whose version differs from the pin gives a warning on stderr.
+This (or `checks setup`, which is the same) downloads Vale, checks its sha256 against the pin, and installs it in `~/.local/share/checks/backends/vale-3.27.0/`. rpt-style looks for it in `$CHECKS_BACKENDS`, then that folder, then `PATH`. A Vale from `PATH` whose version differs from the pin gives a warning on stderr.
 
 ## Usage
 

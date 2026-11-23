@@ -11,7 +11,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/astr4liteEx/rpt-plugins/internal/backend"
+	"github.com/astr4liteEx/checks/backend"
 )
 
 // RepoRoot is the rpt-plugins checkout.

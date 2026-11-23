@@ -1,7 +1,7 @@
 // Command rpt-plugins-setup installs what the stock plugins need besides
 // themselves: `rpt plugins-setup backends` downloads each pinned backend,
-// checks its sha256 against the versions file, and puts it in rpt-plugins'
-// private backends folder; `rpt plugins-setup chains` installs the rpt-tui
+// checks its sha256 against the checks tool's versions file, and puts it in
+// checks' backends folder (the same as `checks setup`); `rpt plugins-setup chains` installs the rpt-tui
 // chains. With no argument it does both. It touches the network only here.
 package main
 
@@ -18,8 +18,10 @@ import (
 
 	"github.com/astr4liteEx/rpt/sdk"
 
+	"github.com/astr4liteEx/checks"
+	"github.com/astr4liteEx/checks/backend"
+
 	rptplugins "github.com/astr4liteEx/rpt-plugins"
-	"github.com/astr4liteEx/rpt-plugins/internal/backend"
 	"github.com/astr4liteEx/rpt-plugins/internal/problems"
 )
 
@@ -41,11 +43,11 @@ func main() {
 	d := description()
 	client := &http.Client{Timeout: 5 * time.Minute}
 	sdk.Main(sdk.Plugin{Description: d, Run: func(args []string, _ io.Reader, stdout, stderr io.Writer) int {
-		return run(context.Background(), d, client, rptplugins.Pins(), args, stdout, stderr)
+		return run(context.Background(), d, client, checks.Pins(), args, stdout, stderr)
 	}})
 }
 
-func run(ctx context.Context, d sdk.Description, client *http.Client, pins rptplugins.Versions, args []string, stdout, stderr io.Writer) int {
+func run(ctx context.Context, d sdk.Description, client *http.Client, pins checks.Versions, args []string, stdout, stderr io.Writer) int {
 	out := problems.New(command, stdout, stderr)
 	what := ""
 	switch {
@@ -62,13 +64,13 @@ func run(ctx context.Context, d sdk.Description, client *http.Client, pins rptpl
 		}
 	}
 	if what == "" || what == "chains" {
-		fmt.Fprintf(stdout, "chains: rpt-plugins %s ships none yet\n", pins.Repo)
+		fmt.Fprintf(stdout, "chains: rpt-plugins %s ships none yet\n", rptplugins.Pins().Repo)
 	}
 	return problems.ExitOK
 }
 
 // backends installs every pinned backend for this OS and arch, in name order.
-func backends(ctx context.Context, out *problems.Out, client *http.Client, pins rptplugins.Versions, stdout io.Writer) int {
+func backends(ctx context.Context, out *problems.Out, client *http.Client, pins checks.Versions, stdout io.Writer) int {
 	platform := runtime.GOOS + "/" + runtime.GOARCH
 	names := slices.Sorted(func(yield func(string) bool) {
 		for n := range pins.Backends {

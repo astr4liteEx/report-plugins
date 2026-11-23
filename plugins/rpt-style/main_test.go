@@ -4,85 +4,19 @@ import (
 	"bytes"
 	"context"
 	"encoding/json/v2"
-	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/astr4liteEx/rpt/sdk"
-	"go.yaml.in/yaml/v3"
 
 	"github.com/astr4liteEx/rpt-plugins/internal/rpttest"
-	"github.com/astr4liteEx/rpt-plugins/internal/settings"
 )
-
-// The shipped style is warnings only (a team's style may block; ours
-// doesn't), every rule parses, and none checks spelling (rpt-spag does).
-func TestShippedStyle(t *testing.T) {
-	rules, _ := fs.Glob(shipped, "styles/rpt/*.yml")
-	if len(rules) < 5 {
-		t.Fatalf("rules: %v", rules)
-	}
-	for _, r := range rules {
-		b, _ := fs.ReadFile(shipped, r)
-		var rule struct {
-			Extends string `yaml:"extends"`
-			Level   string `yaml:"level"`
-			Message string `yaml:"message"`
-		}
-		if err := yaml.Unmarshal(b, &rule); err != nil {
-			t.Errorf("%s: %v", r, err)
-			continue
-		}
-		if rule.Level != "warning" || rule.Message == "" || rule.Extends == "" || rule.Extends == "spelling" {
-			t.Errorf("%s: %+v", r, rule)
-		}
-	}
-}
-
-func TestValeINI(t *testing.T) {
-	c := config{Checker: settings.Checker{Disable: []string{"style/rpt.Terms", "rpt.SQLi", "Acme.Tone"}, Enable: []string{"rpt.SQLi", "Acme.Passive"}}}
-	got := valeINI([]string{"rpt", "Acme"}, "warning", c)
-	for _, want := range []string{
-		"StylesPath = styles\n",
-		"MinAlertLevel = warning\n",
-		"IgnoredScopes = ~text.frontmatter.title, code, tt\n\n[*.md]\n",
-		"BasedOnStyles = rpt, Acme\n",
-		"Acme.Passive = YES\nAcme.Tone = NO\nrpt.SQLi = YES\nrpt.Terms = NO\n",
-	} {
-		if !strings.Contains(got, want) {
-			t.Errorf("ini lacks %q:\n%s", want, got)
-		}
-	}
-	if strings.Contains(got, "rpt.SQLi = NO") {
-		t.Errorf("enable didn't win:\n%s", got)
-	}
-}
-
-func TestUnknownRules(t *testing.T) {
-	rules := map[string][]string{"rpt": {"rpt.Terms", "rpt.SQLi"}}
-	if key, bad := unknownRules(config{Checker: settings.Checker{Disable: []string{"rpt.Terms", "style/rpt.Term"}}}, rules); key != "disable" || strings.Join(bad, ",") != "rpt.Term" {
-		t.Errorf("%s %v", key, bad)
-	}
-	if key, bad := unknownRules(config{Checker: settings.Checker{Enable: []string{"Acme.Tone"}}}, rules); key != "enable" || len(bad) != 1 {
-		t.Errorf("%s %v", key, bad)
-	}
-	if _, bad := unknownRules(config{Checker: settings.Checker{Disable: []string{"style/rpt.SQLi"}}}, rules); bad != nil {
-		t.Errorf("full name rejected: %v", bad)
-	}
-}
-
-func TestValeFailure(t *testing.T) {
-	got := valeFailure([]byte(`{"Line":6,"Path":".vale.ini","Text":"Style 'Acme' isn't on the StylesPath.","Code":"E201","Span":22}`))
-	if got != "E201 Style 'Acme' isn't on the StylesPath." {
-		t.Errorf("%q", got)
-	}
-}
 
 // style runs rpt-style in a fixture copy with rpt.yaml's extra lines, and
 // a user styles folder holding Acme.
-func style(t *testing.T, extra string, args ...string) (int, []sdk.Problem, string) {
+func styleRun(t *testing.T, extra string, args ...string) (int, []sdk.Problem, string) {
 	t.Helper()
 	rpttest.Rpt(t)
 	rpttest.Backend(t, "vale")
@@ -123,7 +57,7 @@ func count(ps []sdk.Problem, rule string) int {
 }
 
 func TestTeamStyle(t *testing.T) {
-	code, ps, stderr := style(t, "x-style:\n  styles: [rpt, Acme]\n")
+	code, ps, stderr := styleRun(t, "x-style:\n  styles: [rpt, Acme]\n")
 	if code != 1 || count(ps, "style/Acme.Client") != 1 || count(ps, "style/rpt.Products") == 0 {
 		t.Errorf("exit %d, problems %d Acme.Client, %d rpt.Products: %s", code, count(ps, "style/Acme.Client"), count(ps, "style/rpt.Products"), stderr)
 	}
@@ -135,14 +69,14 @@ func TestTeamStyle(t *testing.T) {
 	if count(ps, "style/Acme.Soft") != 0 {
 		t.Errorf("a suggestion showed without --all")
 	}
-	_, ps, _ = style(t, "x-style:\n  styles: [rpt, Acme]\n", "--all")
+	_, ps, _ = styleRun(t, "x-style:\n  styles: [rpt, Acme]\n", "--all")
 	if count(ps, "style/Acme.Soft") == 0 {
 		t.Errorf("--all didn't show suggestions")
 	}
 }
 
 func TestStylesListReplacesRpt(t *testing.T) {
-	_, ps, _ := style(t, "x-style:\n  styles: [Acme]\n")
+	_, ps, _ := styleRun(t, "x-style:\n  styles: [Acme]\n")
 	for _, p := range ps {
 		if strings.HasPrefix(p.Rule, "style/rpt.") {
 			t.Errorf("rpt style ran though styles leaves it out: %+v", p)
@@ -151,7 +85,7 @@ func TestStylesListReplacesRpt(t *testing.T) {
 }
 
 func TestStyleSettings(t *testing.T) {
-	code, ps, stderr := style(t, `x-style:
+	code, ps, stderr := styleRun(t, `x-style:
   disable: [rpt.Terms]
   ignore:
     - {rule: rpt.Products, finding: F-005, text: Javascript}
@@ -172,7 +106,7 @@ func TestStyleBadSettings(t *testing.T) {
 		"x-style:\n  styles: [rpt, Nope]\n": "rpt.yaml: x-style.styles.1: no style Nope in ",
 		"x-style:\n  disable: [rpt.Term]\n": "rpt.yaml: x-style.disable: not a rule of the styles in use: rpt.Term",
 	} {
-		code, _, stderr := style(t, extra)
+		code, _, stderr := styleRun(t, extra)
 		if code != 3 || !strings.Contains(stderr, want) {
 			t.Errorf("%q: exit %d: %s", extra, code, stderr)
 		}
@@ -195,7 +129,7 @@ func TestUserRptStyleIgnored(t *testing.T) {
 
 // A multi-byte character before the match: Vale counts code points.
 func TestColumnsAreBytes(t *testing.T) {
-	_, _, _ = style(t, "")
+	_, _, _ = styleRun(t, "")
 	page := filepath.Join("pages", "P-001-executive-summary.md")
 	b, _ := os.ReadFile(page)
 	b = bytes.Replace(b, []byte("and the design is very unique"), []byte("and the café design is very unique"), 1)

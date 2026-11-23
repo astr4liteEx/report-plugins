@@ -4,7 +4,7 @@
 
 ## Backend
 
-rpt-lint wraps [rumdl](https://github.com/rvben/rumdl) **0.3.5** (MIT licence), pinned in the repo's `versions` file. rumdl checks about 70 rules in a few milliseconds and writes stable JSON, so wrapping it beats writing a linter. rumdl is the only backend: a second one would bring a second config format and different rule behaviour.
+rpt-lint wraps [rumdl](https://github.com/rvben/rumdl) **0.3.5** (MIT licence), pinned in the [checks](../../../checks) tool's `versions` file. The checking itself is checks' (`checks lint`, `spell`, `style`, `secrets`); this plugin reads the report through rpt and applies its `x-` settings. rumdl checks about 70 rules in a few milliseconds and writes stable JSON, so wrapping it beats writing a linter. rumdl is the only backend: a second one would bring a second config format and different rule behaviour.
 
 rpt-lint always gives rumdl its own config, so a `.rumdl.toml` in the report or above it never applies. rumdl runs in a throwaway folder with a clean environment, keeps no cache, and runs no code-block tools.
 
@@ -14,7 +14,7 @@ rpt-lint always gives rumdl its own config, so a `.rumdl.toml` in the report or 
 rpt plugins-setup backends
 ```
 
-This downloads rumdl, checks its sha256 against the pin, and installs it in `~/.local/share/rpt-plugins/backends/rumdl-0.3.5/`. rpt-lint looks for rumdl in `$RPT_PLUGINS_BACKENDS`, then that folder, then `PATH`. A rumdl from `PATH` whose version differs from the pin gives a warning on stderr.
+This (or `checks setup`, which is the same) downloads rumdl, checks its sha256 against the pin, and installs it in `~/.local/share/checks/backends/rumdl-0.3.5/`. rpt-lint looks for rumdl in `$CHECKS_BACKENDS`, then that folder, then `PATH`. A rumdl from `PATH` whose version differs from the pin gives a warning on stderr.
 
 ## Usage
 

@@ -11,19 +11,19 @@ import (
 	"strings"
 	"testing"
 
-	rptplugins "github.com/astr4liteEx/rpt-plugins"
-	"github.com/astr4liteEx/rpt-plugins/internal/backend"
+	"github.com/astr4liteEx/checks"
+	"github.com/astr4liteEx/checks/backend"
 )
 
-func setup(t *testing.T, args ...string) (int, string, string, *rptplugins.Versions) {
+func setup(t *testing.T, args ...string) (int, string, string, *checks.Versions) {
 	t.Helper()
 	t.Setenv("XDG_DATA_HOME", t.TempDir())
 	body := []byte("#!/bin/sh\necho tool 1.0.0\n")
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.Write(body) }))
 	t.Cleanup(srv.Close)
 	s := sha256.Sum256(body)
-	pins := rptplugins.Versions{Repo: "v0.1.0", Rpt: "v0.2.0", Backends: map[string]rptplugins.Backend{
-		"tool": {Version: "1.0.0", Assets: map[string]rptplugins.Asset{
+	pins := checks.Versions{Checks: "v0.1.0", Backends: map[string]checks.Backend{
+		"tool": {Version: "1.0.0", Assets: map[string]checks.Asset{
 			runtime.GOOS + "/" + runtime.GOARCH: {URL: srv.URL + "/tool", SHA256: hex.EncodeToString(s[:]), Path: "tool"},
 		}},
 	}}
@@ -48,7 +48,7 @@ func TestUsage(t *testing.T) {
 
 func TestUnsupportedPlatform(t *testing.T) {
 	t.Setenv("XDG_DATA_HOME", t.TempDir())
-	pins := rptplugins.Versions{Backends: map[string]rptplugins.Backend{"tool": {Version: "1", Assets: map[string]rptplugins.Asset{"plan9/mips": {}}}}}
+	pins := checks.Versions{Backends: map[string]checks.Backend{"tool": {Version: "1", Assets: map[string]checks.Asset{"plan9/mips": {}}}}}
 	var stdout, stderr bytes.Buffer
 	code := run(context.Background(), description(), http.DefaultClient, pins, []string{"backends"}, &stdout, &stderr)
 	if code != 3 || strings.Count(stderr.String(), "\n") != 1 || !strings.Contains(stderr.String(), "no tool 1 build for "+runtime.GOOS) {
@@ -58,7 +58,7 @@ func TestUnsupportedPlatform(t *testing.T) {
 
 // Every pinned backend has a build for each supported platform.
 func TestPinsCoverPlatforms(t *testing.T) {
-	for name, b := range rptplugins.Pins().Backends {
+	for name, b := range checks.Pins().Backends {
 		for _, p := range []string{"linux/amd64", "linux/arm64", "darwin/amd64", "darwin/arm64"} {
 			if _, ok := b.Assets[p]; !ok {
 				t.Errorf("%s has no %s build", name, p)

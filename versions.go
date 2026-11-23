@@ -1,11 +1,11 @@
 // Package rptplugins holds what every plugin and the harness share from the
-// repo root: the pins in the versions file.
+// repo root: the pins in the versions file. The backends' pins are the
+// checks tool's (checks.Pins).
 package rptplugins
 
 import (
 	_ "embed"
 	"fmt"
-	"runtime"
 
 	"go.yaml.in/yaml/v3"
 )
@@ -19,24 +19,6 @@ type Versions struct {
 	Repo string `yaml:"rpt-plugins"`
 	// Rpt is the rpt release CI tests against.
 	Rpt string `yaml:"rpt"`
-	// Backends are the wrapped tools, by executable name.
-	Backends map[string]Backend `yaml:"backends"`
-}
-
-// Backend is one wrapped tool's pin.
-type Backend struct {
-	Version string `yaml:"version"`
-	// Assets are the downloads, keyed "<os>/<arch>" (linux/amd64).
-	Assets map[string]Asset `yaml:"assets"`
-}
-
-// Asset is one download of a backend.
-type Asset struct {
-	URL    string `yaml:"url"`
-	SHA256 string `yaml:"sha256"`
-	// Path is the executable inside the archive; empty when the download is
-	// the executable itself.
-	Path string `yaml:"path"`
 }
 
 // Pins parses the embedded versions file. It panics on a broken file, which
@@ -58,16 +40,5 @@ func ParseVersions(b []byte) (Versions, error) {
 	if v.Repo == "" || v.Rpt == "" {
 		return v, fmt.Errorf("versions: rpt-plugins and rpt are required")
 	}
-	for name, b := range v.Backends {
-		if b.Version == "" {
-			return v, fmt.Errorf("versions: backend %s has no version", name)
-		}
-	}
 	return v, nil
-}
-
-// Asset gives the backend's download for this OS and arch.
-func (b Backend) Asset() (Asset, bool) {
-	a, ok := b.Assets[runtime.GOOS+"/"+runtime.GOARCH]
-	return a, ok
 }

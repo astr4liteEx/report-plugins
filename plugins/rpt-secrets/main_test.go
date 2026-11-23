@@ -11,7 +11,7 @@ import (
 
 	"github.com/astr4liteEx/rpt/sdk"
 
-	"github.com/astr4liteEx/rpt-plugins/internal/leaks"
+	leaks "github.com/astr4liteEx/checks/secrets"
 	"github.com/astr4liteEx/rpt-plugins/internal/rpttest"
 )
 

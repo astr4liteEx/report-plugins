@@ -1,7 +1,0 @@
-# Link text that says where it goes reads better, and survives printing.
-extends: existence
-message: "Say what the link is instead of '%s'."
-level: warning
-ignorecase: true
-tokens:
-  - click here

@@ -6,9 +6,9 @@ It never prints a secret. Messages show a masked preview (`q7Rz…(31 chars)`, o
 
 ## Backend
 
-rpt-secrets wraps [betterleaks](https://github.com/betterleaks/betterleaks) **1.10.1** (MIT licence), pinned in the repo's `versions` file. It brings about 470 maintained rules, exact positions, and decoding of base64 and URL-encoded secrets, all offline in a fraction of a second. A home-grown rule set would have to be kept up by hand. rpt-secrets moves to betterleaks v2 once it is stable and passes the same tests.
+rpt-secrets wraps [betterleaks](https://github.com/betterleaks/betterleaks) **1.10.1** (MIT licence), pinned in the [checks](../../../checks) tool's `versions` file. The checking itself is checks' (`checks lint`, `spell`, `style`, `secrets`); this plugin reads the report through rpt and applies its `x-` settings. It brings about 470 maintained rules, exact positions, and decoding of base64 and URL-encoded secrets, all offline in a fraction of a second. A home-grown rule set would have to be kept up by hand. rpt-secrets moves to betterleaks v2 once it is stable and passes the same tests.
 
-rpt-plugins adds rules for what pentest reports hold and the defaults miss (`secrets.toml` in `internal/leaks`):
+rpt-plugins adds rules for what pentest reports hold and the defaults miss (`secrets.toml` in checks' `secrets` package):
 
 | Rule | Finds |
 | --- | --- |
@@ -26,7 +26,7 @@ The files are copied to a throwaway folder and scanned there, so a `.gitleaksign
 rpt plugins-setup backends
 ```
 
-This downloads betterleaks, checks its sha256 against the pin, and installs it in `~/.local/share/rpt-plugins/backends/betterleaks-1.10.1/`. rpt-secrets looks for it in `$RPT_PLUGINS_BACKENDS`, then that folder, then `PATH`. A betterleaks from `PATH` whose version differs from the pin gives a warning on stderr.
+This (or `checks setup`, which is the same) downloads betterleaks, checks its sha256 against the pin, and installs it in `~/.local/share/checks/backends/betterleaks-1.10.1/`. rpt-secrets looks for it in `$CHECKS_BACKENDS`, then that folder, then `PATH`. A betterleaks from `PATH` whose version differs from the pin gives a warning on stderr.
 
 ## Usage
 

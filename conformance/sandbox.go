@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	rptplugins "github.com/astr4liteEx/rpt-plugins"
-	"github.com/astr4liteEx/rpt-plugins/internal/backend"
+	"github.com/astr4liteEx/checks"
+	"github.com/astr4liteEx/checks/backend"
 )
 
 // Sandbox is the world a plugin runs in: a throwaway HOME, XDG_* and cache,
@@ -27,7 +27,7 @@ type Sandbox struct {
 	// Fixture is testdata/report; each run gets a fresh copy.
 	Fixture string
 	// Backends holds a link to each pinned backend found on this machine,
-	// given to plugins as RPT_PLUGINS_BACKENDS.
+	// given to plugins as CHECKS_BACKENDS.
 	Backends string
 	// Found are the backends linked there, by name.
 	Found map[string]string
@@ -50,7 +50,7 @@ func newSandbox(dir, rpt, fixture string) (*Sandbox, error) {
 	if err := os.MkdirAll(s.Backends, 0o755); err != nil {
 		return nil, err
 	}
-	for name, pin := range rptplugins.Pins().Backends {
+	for name, pin := range checks.Pins().Backends {
 		b, err := backend.Lookup(name, pin.Version)
 		if err != nil {
 			continue // the plugin's runs will say it's missing
@@ -65,7 +65,7 @@ func newSandbox(dir, rpt, fixture string) (*Sandbox, error) {
 
 // Env is the scrubbed environment for a run, with home as HOME, plus extra:
 // PATH holds the plugins, rpt and the system folders, and the pinned
-// backends come through RPT_PLUGINS_BACKENDS, which hideBackends leaves
+// backends come through CHECKS_BACKENDS, which hideBackends leaves
 // out.
 func (s *Sandbox) Env(home string, hideBackends bool, extra ...string) []string {
 	env := []string{
@@ -79,7 +79,7 @@ func (s *Sandbox) Env(home string, hideBackends bool, extra ...string) []string 
 		"TMPDIR=" + filepath.Join(s.Dir, "tmp"),
 	}
 	if !hideBackends {
-		env = append(env, "RPT_PLUGINS_BACKENDS="+s.Backends)
+		env = append(env, backend.EnvDir+"="+s.Backends)
 	}
 	return append(env, extra...)
 }

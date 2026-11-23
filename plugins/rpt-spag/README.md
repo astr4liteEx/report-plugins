@@ -4,7 +4,7 @@
 
 ## Backend
 
-rpt-spag wraps [Harper](https://github.com/Automattic/harper)'s `harper-cli` **3.3.0** (Apache-2.0 licence), pinned in the repo's `versions` file. Harper gives offline spelling and grammar with Markdown awareness, which can't reasonably be rebuilt, so rpt-spag wraps it. Nothing leaves the machine.
+rpt-spag wraps [Harper](https://github.com/Automattic/harper)'s `harper-cli` **3.3.0** (Apache-2.0 licence), pinned in the [checks](../../../checks) tool's `versions` file. The checking itself is checks' (`checks lint`, `spell`, `style`, `secrets`); this plugin reads the report through rpt and applies its `x-` settings. Harper gives offline spelling and grammar with Markdown awareness, which can't reasonably be rebuilt, so rpt-spag wraps it. Nothing leaves the machine.
 
 rpt-spag always passes Harper its own word list, so your editor's harper-ls dictionary never applies. Harper runs in a throwaway folder with a clean environment. All files go to Harper in one call, since each call costs about 0.8 s to start.
 
@@ -14,7 +14,7 @@ rpt-spag always passes Harper its own word list, so your editor's harper-ls dict
 rpt plugins-setup backends
 ```
 
-This downloads `harper-cli`, checks its sha256 against the pin, and installs it in `~/.local/share/rpt-plugins/backends/harper-cli-3.3.0/`. rpt-spag looks for it in `$RPT_PLUGINS_BACKENDS`, then that folder, then `PATH`. A `harper-cli` from `PATH` whose version differs from the pin gives a warning on stderr.
+This (or `checks setup`, which is the same) downloads `harper-cli`, checks its sha256 against the pin, and installs it in `~/.local/share/checks/backends/harper-cli-3.3.0/`. rpt-spag looks for it in `$CHECKS_BACKENDS`, then that folder, then `PATH`. A `harper-cli` from `PATH` whose version differs from the pin gives a warning on stderr.
 
 ## Usage
 
