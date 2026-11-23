@@ -90,7 +90,7 @@ rules:
   spag/SpellCheck: error
 ```
 
-Two rules ship off: `UseTitleCase` (rpt's headings are sentence case on purpose) and `SentenceCapitalization` (the dots in hostnames and lowercase tool names read as sentence ends). `enable` turns them back on. Columns are bytes, as rpt counts them.
+Two rules ship off: `UseTitleCase` (rpt's headings are sentence case on purpose) and `SentenceCapitalization` (the dots in hostnames and lowercase tool names read as sentence ends). `enable` turns them back on. Columns are bytes, as rpt counts them. A token-shaped word (12 or more characters with letters and digits: a key, hash or base64) isn't checked, so a message never echoes a secret; rpt-secrets reports those.
 
 ## Exit codes
 
