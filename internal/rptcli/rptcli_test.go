@@ -1,0 +1,104 @@
+package rptcli
+
+import (
+	"context"
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/astr4liteEx/rpt-plugins/internal/rpttest"
+)
+
+func TestRead(t *testing.T) {
+	rpttest.Rpt(t)
+	root := rpttest.Report(t)
+	ctx := context.Background()
+
+	it, err := Read(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(it.Findings) != 3 || len(it.Pages) != 1 {
+		t.Fatalf("got %d findings, %d pages; want 3 and 1", len(it.Findings), len(it.Pages))
+	}
+	if got := len(it.Files()); got != 4 {
+		t.Errorf("Files: %d, want 4", got)
+	}
+	for _, f := range it.Files() {
+		if !filepath.IsAbs(f) {
+			t.Errorf("file %s isn't absolute", f)
+		}
+	}
+	if p := it.Pages[0]; p.Lines == nil || p.Lines.Body != 5 || Rel(root, p.Lines.File) != "pages/P-001-executive-summary.md" {
+		t.Errorf("page lines: %+v", p.Lines)
+	}
+
+	it, err = Read(ctx, "P-001", "F-003", "F-404")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(it.Findings) != 1 || len(it.Pages) != 1 || len(it.Missing) != 1 || it.Missing[0].Rule != "exists" {
+		t.Errorf("by ID: %d findings, %d pages, missing %+v", len(it.Findings), len(it.Pages), it.Missing)
+	}
+}
+
+func TestReadSkipsBrokenFiles(t *testing.T) {
+	rpttest.Rpt(t)
+	root := rpttest.Report(t)
+	if err := os.WriteFile(filepath.Join(root, "findings", "broken.md"), []byte("---\nid: [\n---\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	it, err := Read(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(it.Findings) != 3 || len(it.Skipped) != 1 || it.Skipped[0].Rule != "readable" {
+		t.Errorf("got %d findings, skipped %+v", len(it.Findings), it.Skipped)
+	}
+}
+
+func TestConfigRootEvidence(t *testing.T) {
+	rpttest.Rpt(t)
+	root := rpttest.Report(t)
+	ctx := context.Background()
+	c, err := Config(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(c.Severities) != 5 || c.Rev == "" || c.Lines == nil {
+		t.Errorf("config: %+v", c)
+	}
+	got, err := Root(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want, _ := filepath.EvalSymlinks(root); got != root && got != want {
+		t.Errorf("Root = %s, want %s", got, root)
+	}
+	ev, err := Evidence(ctx, "F-003")
+	if err != nil || len(ev) == 0 {
+		t.Errorf("evidence: %v %+v", err, ev)
+	}
+}
+
+func TestNoReport(t *testing.T) {
+	rpttest.Rpt(t)
+	t.Chdir(t.TempDir())
+	_, err := Root(context.Background())
+	if !IsFailed(err) {
+		t.Errorf("outside a report: %v, want a Failed", err)
+	}
+	_, err = Read(context.Background())
+	if !IsFailed(err) {
+		t.Errorf("Read outside a report: %v, want a Failed", err)
+	}
+}
+
+func TestRel(t *testing.T) {
+	if got := Rel("/r", "/r/findings/a.md"); got != "findings/a.md" {
+		t.Error(got)
+	}
+	if got := Rel("/r", "/elsewhere/a.md"); got != "/elsewhere/a.md" {
+		t.Error(got)
+	}
+}

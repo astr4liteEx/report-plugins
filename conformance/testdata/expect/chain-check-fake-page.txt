@@ -1,0 +1,16 @@
+exit: 1
+--- stdout
+── step 1/2: rpt fakecheck "$RPT_PAGE_ID"
+{"kind":"problem","path":"pages/P-001-executive-summary.md","line":6,"column":54,"rule":"fakecheck/typo","level":"warning","message":"\"recieve\" reads better as \"receive\"","command":"fakecheck","suggestions":["receive"],"end_column":60,"rev":"46fcae6d57061922"}
+{"kind":"problem","path":"pages/P-001-executive-summary.md","line":7,"column":38,"rule":"fakecheck/unique","level":"warning","message":"\"very unique\" reads better as \"unique\"","command":"fakecheck","suggestions":["unique"],"end_column":48,"rev":"46fcae6d57061922"}
+── step 2/2: rpt fakecheck --strict "$RPT_PAGE_ID" > "$RUN_TMP/strict.jsonl"
+--- stderr
+rpt-fakecheck: pages/P-001-executive-summary.md:6:54: warning: "recieve" reads better as "receive" [fakecheck/typo]
+rpt-fakecheck: pages/P-001-executive-summary.md:7:38: warning: "very unique" reads better as "unique" [fakecheck/unique]
+rpt-fakecheck: pages/P-001-executive-summary.md:6:54: warning: "recieve" reads better as "receive" [fakecheck/typo]
+rpt-fakecheck: pages/P-001-executive-summary.md:7:38: warning: "very unique" reads better as "unique" [fakecheck/unique]
+--- report
+--- out
++ strict.jsonl
+  + {"kind":"problem","path":"pages/P-001-executive-summary.md","line":6,"column":54,"rule":"fakecheck/typo","level":"warning","message":"\"recieve\" reads better as \"receive\"","command":"fakecheck","suggestions":["receive"],"end_column":60,"rev":"46fcae6d57061922"}
+  + {"kind":"problem","path":"pages/P-001-executive-summary.md","line":7,"column":38,"rule":"fakecheck/unique","level":"warning","message":"\"very unique\" reads better as \"unique\"","command":"fakecheck","suggestions":["unique"],"end_column":48,"rev":"46fcae6d57061922"}

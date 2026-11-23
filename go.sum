@@ -1,0 +1,12 @@
+github.com/astr4liteEx/rpt v0.2.0 h1:oVma0jvXg4/Zm7jKngxqUFAqrDJT0N80Vsne9y/M3oU=
+github.com/astr4liteEx/rpt v0.2.0/go.mod h1:qijkQrTggkdTI+ZrgJ+IpqEGbxsiiWSJIYckCUMHJl0=
+github.com/astr4liteEx/rpt/sdk v0.2.0 h1:Y+XNAFLEB67Z6YHxST9UNXxZ1VgNTVROtH7wbSMnKUI=
+github.com/astr4liteEx/rpt/sdk v0.2.0/go.mod h1:5TPH/sQogj20Yz+J0IW+tM+NHIsL6fJpETze+QWa0gY=
+github.com/dlclark/regexp2 v1.11.0 h1:G/nrcoOa7ZXlpoa/91N3X7mM3r8eIlMBBJZvsz/mxKI=
+github.com/dlclark/regexp2 v1.11.0/go.mod h1:DHkYz0B9wPfa6wondMfaivmHpzrQ3v9q8cnmRbL6yW8=
+github.com/santhosh-tekuri/jsonschema/v6 v6.0.3 h1:1EYB5IzjZawrrnELUi78f9fPu57HuXjmddZPjrls/28=
+github.com/santhosh-tekuri/jsonschema/v6 v6.0.3/go.mod h1:JXeL+ps8p7/KNMjDQk3TCwPpBy0wYklyWTfbkIzdIFU=
+go.yaml.in/yaml/v3 v3.0.6 h1:zcDfvjXEqTQmpjniUBLc91xYJMB2c4QOFxEF/LCEckM=
+go.yaml.in/yaml/v3 v3.0.6/go.mod h1:HVTZu1O7/Vkt2N+BFy8Zza+lnLsABggaTM2ZpNIGuKg=
+golang.org/x/text v0.44.0 h1:YItdp/mQNGnsmrgpcdA5yQ3bnRxCfo/Tj/iByGW9GGo=
+golang.org/x/text v0.44.0/go.mod h1:S4FR1waQ9LbjQTls97SyRjDaUUVkaM+cXwwuG/G+MwY=

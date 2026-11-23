@@ -1,0 +1,4 @@
+# Fails on purpose: the harness's tests check it catches each broken rule.
+backends: [fakebad-backend]
+runs:
+  - name: fakebad

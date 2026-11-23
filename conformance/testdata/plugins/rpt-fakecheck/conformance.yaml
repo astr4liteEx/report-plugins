@@ -1,0 +1,6 @@
+# The harness's reference checker: held to every check, as a stock checker is.
+runs:
+  - name: fakecheck
+    args: []
+  - name: fakecheck-page
+    args: [P-001]

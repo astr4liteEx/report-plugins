@@ -1,0 +1,3 @@
+# Fixture report for rpt-plugins: rpt v0.2.0's fixture plus a page, with planted problems.
+format: 2
+severities: [critical, high, medium, low, info]

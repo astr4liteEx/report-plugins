@@ -1,0 +1,245 @@
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strings"
+
+	"go.yaml.in/yaml/v3"
+)
+
+// Names rpt-tui v0.2.0 keeps for itself (docs/config.md): its built-in
+// chains and its palette actions. A shipped chain with one of these names
+// would replace or shadow them. Update with the rpt-tui version.
+var rptTUIReserved = []string{
+	// built-in chains
+	"edit", "new-finding", "set-severity", "remove-finding", "new-page", "remove-page",
+	"add-scope", "remove-scope", "add-evidence", "prune-evidence",
+	// palette actions
+	"check", "validate", "theme", "reload-config", "clear-history", "export-transcript", "fix-keys", "plugin-settings",
+}
+
+// The keys rpt-tui v0.2.0 reads in a chain and a parameter.
+var (
+	chainKeys = []string{"description", "key", "params", "needs", "ephemeral", "display", "takeover", "notify", "steps"}
+	paramKeys = []string{"kind", "glob", "options", "default", "optional", "remember"}
+	needs     = []string{"finding", "problem", "page", "any"}
+	kinds     = []string{"text", "file", "scope", "choice", "flag"}
+	nameRE    = regexp.MustCompile(`^[a-z0-9-]+$`)
+	paramRE   = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
+)
+
+// ChainRun is one chain's test in chains/conformance.yaml: the variables
+// rpt-tui would set (selection and parameters) and the exit expected.
+type ChainRun struct {
+	Env  map[string]string `yaml:"env"`
+	Exit int               `yaml:"exit"`
+	// Golden, when set, holds the run as testdata/expect/chain-<name>.txt.
+	Golden bool `yaml:"golden"`
+}
+
+// checkChains checks chains/rpt-plugins.yaml against what rpt-tui reads,
+// then runs each chain's steps as rpt-tui would, in a fixture copy.
+func (h *Harness) checkChains() *Result {
+	r := &Result{Plugin: "chains"}
+	path := filepath.Join(h.Chains, "rpt-plugins.yaml")
+	b, err := os.ReadFile(path)
+	if os.IsNotExist(err) {
+		r.skip("chains", "no "+path+" yet")
+		return r
+	}
+	var file map[string]yaml.Node
+	if err := yaml.Unmarshal(b, &file); !r.check("chains/yaml", err == nil, "%v", err) {
+		return r
+	}
+	for k := range file {
+		r.check("chains/top-level", k == "chains", "only chains: is allowed in a chains.d file, not %q", k)
+	}
+	var doc struct {
+		Chains yaml.Node `yaml:"chains"`
+	}
+	yaml.Unmarshal(b, &doc)
+	if !r.check("chains/map", doc.Chains.Kind == yaml.MappingNode, "chains: must be a map") {
+		return r
+	}
+	taken := h.commandNames(r)
+	type chain struct {
+		name  string
+		steps []step
+	}
+	var chains []chain
+	for i := 0; i+1 < len(doc.Chains.Content); i += 2 {
+		name, node := doc.Chains.Content[i].Value, doc.Chains.Content[i+1]
+		at := "chains/" + name
+		r.check(at+"/name", nameRE.MatchString(name), "a name is lowercase letters, digits and hyphens")
+		r.check(at+"/name-free", !slices.Contains(taken, name) && !slices.Contains(rptTUIReserved, name),
+			"%s is an rpt command or plugin, or an rpt-tui built-in chain or action", name)
+		var c map[string]any
+		if err := node.Decode(&c); !r.check(at+"/map", err == nil, "%v", err) {
+			continue
+		}
+		for k := range c {
+			r.check(at+"/keys", slices.Contains(chainKeys, k), "unknown key %q", k)
+		}
+		_, hasKey := c["key"]
+		r.check(at+"/no-hotkey", !hasKey, "shipped chains bind no key; users bind one in config.yaml")
+		if n, ok := c["needs"]; ok {
+			r.check(at+"/needs", slices.Contains(needs, fmt.Sprint(n)), "needs %v isn't one of %v", n, needs)
+		}
+		if ps, ok := c["params"].(map[string]any); ok {
+			for pname, pv := range ps {
+				r.check(at+"/param-name", paramRE.MatchString(pname), "param %q", pname)
+				pm, _ := pv.(map[string]any)
+				for k := range pm {
+					r.check(at+"/param-keys", slices.Contains(paramKeys, k), "param %s: unknown key %q", pname, k)
+				}
+				r.check(at+"/param-kind", slices.Contains(kinds, fmt.Sprint(pm["kind"])), "param %s: kind %v", pname, pm["kind"])
+			}
+		}
+		steps, err := parseSteps(c["steps"])
+		if !r.check(at+"/steps", err == nil, "%v", err) {
+			continue
+		}
+		chains = append(chains, chain{name, steps})
+	}
+
+	var runs map[string]ChainRun
+	cb, err := os.ReadFile(filepath.Join(h.Chains, "conformance.yaml"))
+	if err == nil {
+		dec := yaml.NewDecoder(bytes.NewReader(cb))
+		dec.KnownFields(true)
+		if err := dec.Decode(&runs); err != nil {
+			r.fail("chains/conformance.yaml", "%v", err)
+			return r
+		}
+	}
+	for _, c := range chains {
+		run, ok := runs[c.name]
+		if !r.check("chains/"+c.name+"/tested", ok, "no entry in chains/conformance.yaml") {
+			continue
+		}
+		h.runChain(r, c.name, c.steps, run)
+	}
+	return r
+}
+
+type step struct {
+	Run          string
+	AllowFailure bool
+}
+
+func parseSteps(v any) ([]step, error) {
+	list, ok := v.([]any)
+	if !ok || len(list) == 0 {
+		return nil, fmt.Errorf("steps is required: a list of shell lines")
+	}
+	var out []step
+	for i, s := range list {
+		switch t := s.(type) {
+		case string:
+			out = append(out, step{Run: t})
+		case map[string]any:
+			run, _ := t["run"].(string)
+			if run == "" {
+				return nil, fmt.Errorf("step %d needs run", i+1)
+			}
+			af, _ := t["allow_failure"].(bool)
+			for k := range t {
+				if k != "run" && k != "allow_failure" {
+					return nil, fmt.Errorf("step %d: unknown key %q", i+1, k)
+				}
+			}
+			out = append(out, step{Run: run, AllowFailure: af})
+		default:
+			return nil, fmt.Errorf("step %d isn't a line or {run, allow_failure}", i+1)
+		}
+	}
+	return out, nil
+}
+
+// commandNames are every command rpt help knows, built-in or plugin.
+func (h *Harness) commandNames(r *Result) []string {
+	report, err := h.Box.NewReport()
+	if err != nil {
+		return nil
+	}
+	e, err := h.rpt(report, "help", "--all", "--json")
+	if err != nil || e.Code != 0 {
+		r.fail("chains/rpt-help", "rpt help --all --json: exit %d", e.Code)
+		return nil
+	}
+	var names []string
+	for _, l := range nonEmptyLines(e.Stdout) {
+		var c struct{ Name string }
+		if json.Unmarshal(l, &c) == nil {
+			names = append(names, c.Name)
+		}
+	}
+	return names
+}
+
+// runChain runs the steps as rpt-tui does: bash -o pipefail -c, one after
+// another in the report folder, stopping at the first failure unless the
+// step allows it.
+func (h *Harness) runChain(r *Result, name string, steps []step, run ChainRun) {
+	at := "chains/" + name + "/run"
+	report, err := h.Box.NewReport()
+	if err != nil {
+		r.fail(at, "%v", err)
+		return
+	}
+	home, _ := h.Box.NewHome()
+	tmp, _ := os.MkdirTemp(h.Box.Dir, "run-tmp-")
+	env := h.Box.Env(home, false, "RPT_REPORT_DIR="+report, "RUN_TMP="+tmp)
+	for k, v := range run.Env {
+		env = append(env, k+"="+strings.NewReplacer("$REPORT", report, "$RUN_TMP", tmp, "$TESTDATA", filepath.Join(h.Root, "testdata")).Replace(v))
+	}
+	before, _ := snapshot(report)
+	var all Exec
+	code := 0
+	for i, s := range steps {
+		e, err := h.Box.Run(Cmd{Args: []string{"/bin/bash", "-o", "pipefail", "-c", s.Run}, Dir: report, Env: env})
+		if err != nil {
+			r.fail(at, "step %d: %v", i+1, err)
+			return
+		}
+		fmt.Fprintf(bytesWriter{&all.Stdout}, "── step %d/%d: %s\n", i+1, len(steps), s.Run)
+		all.Stdout = append(all.Stdout, e.Stdout...)
+		all.Stderr = append(all.Stderr, e.Stderr...)
+		if e.Code != 0 && !s.AllowFailure {
+			code = e.Code
+			break
+		}
+	}
+	all.Code = code
+	r.check(at+"/exit", code == run.Exit, "exit %d, want %d: %s", code, run.Exit, firstLine(all.Stderr))
+	if !run.Golden {
+		return
+	}
+	after, _ := snapshot(report)
+	tmpTree, _ := snapshot(tmp)
+	got := golden(all, false, before.Diff(after), Tree{}.Diff(tmpTree), map[string]string{report: "$REPORT", tmp: "$RUN_TMP", h.Box.Dir: "$SANDBOX"})
+	path := filepath.Join(h.Expect, "chain-"+name+".txt")
+	if h.Update {
+		os.WriteFile(path, []byte(got), 0o644)
+		return
+	}
+	want, err := os.ReadFile(path)
+	if err != nil {
+		r.fail(at+"/golden", "no golden file (run with -update)")
+		return
+	}
+	r.check(at+"/golden", string(want) == got, "differs from %s:\n%s", path, lineDiffString(string(want), got))
+}
+
+type bytesWriter struct{ b *[]byte }
+
+func (w bytesWriter) Write(p []byte) (int, error) {
+	*w.b = append(*w.b, p...)
+	return len(p), nil
+}
