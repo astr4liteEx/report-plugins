@@ -1,8 +1,8 @@
 // Command rpt-plugins-setup installs what the stock plugins need besides
 // themselves: `rpt plugins-setup backends` downloads each pinned backend,
 // checks its sha256 against the checks tool's versions file, and puts it in
-// checks' backends folder (the same as `checks setup`); `rpt plugins-setup chains` installs the rpt-tui
-// chains. With no argument it does both. It touches the network only here.
+// checks' backends folder (the same as `checks setup`); `rpt plugins-setup
+// chains` installs the rpt-tui chains in rpt-tui's chains.d. With no argument it does both. It touches the network only here.
 package main
 
 import (
@@ -12,6 +12,8 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
+	"path/filepath"
 	"runtime"
 	"slices"
 	"time"
@@ -64,9 +66,59 @@ func run(ctx context.Context, d sdk.Description, client *http.Client, pins check
 		}
 	}
 	if what == "" || what == "chains" {
-		fmt.Fprintf(stdout, "chains: rpt-plugins %s ships none yet\n", rptplugins.Pins().Repo)
+		path, err := installChains(rptplugins.Pins().Repo, rptplugins.Chains)
+		if err != nil {
+			return out.Fail("%v", err)
+		}
+		fmt.Fprintf(stdout, "chains: installed at %s\n", path)
 	}
 	return problems.ExitOK
+}
+
+// chainsPath is rpt-tui's chains.d file for rpt-plugins:
+// $XDG_CONFIG_HOME/rpt-tui/chains.d/rpt-plugins.yaml, else under ~/.config.
+func chainsPath() (string, error) {
+	dir := os.Getenv("XDG_CONFIG_HOME")
+	if dir == "" {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return "", fmt.Errorf("no XDG_CONFIG_HOME or home folder to install the chains in")
+		}
+		dir = filepath.Join(home, ".config")
+	}
+	return filepath.Join(dir, "rpt-tui", "chains.d", "rpt-plugins.yaml"), nil
+}
+
+// installChains rewrites the chains.d file whole, through a temporary file
+// so rpt-tui never reads half of it. It never touches config.yaml.
+func installChains(version string, chains []byte) (string, error) {
+	path, err := chainsPath()
+	if err != nil {
+		return "", err
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return "", err
+	}
+	header := fmt.Sprintf("# Managed by rpt-plugins %s (rpt plugins-setup chains). Don't edit: override\n# a chain with one of the same name in rpt-tui's config.yaml.\n", version)
+	tmp, err := os.CreateTemp(filepath.Dir(path), ".rpt-plugins-*.tmp")
+	if err != nil {
+		return "", err
+	}
+	defer os.Remove(tmp.Name())
+	if _, err := tmp.Write(append([]byte(header), chains...)); err != nil {
+		tmp.Close()
+		return "", err
+	}
+	if err := tmp.Close(); err != nil {
+		return "", err
+	}
+	if err := os.Chmod(tmp.Name(), 0o644); err != nil {
+		return "", err
+	}
+	if err := os.Rename(tmp.Name(), path); err != nil {
+		return "", err
+	}
+	return path, nil
 }
 
 // backends installs every pinned backend for this OS and arch, in name order.

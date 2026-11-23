@@ -5,3 +5,4 @@ check-fake-page:
 check: { exit: 0 }
 fakecheck: { exit: 0 }
 bad-keys: { exit: 0 }
+missing-plugin: { exit: 0 }

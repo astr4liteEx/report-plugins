@@ -1,0 +1,49 @@
+# The harness runs each chain's steps as rpt-tui would, in a fresh copy of
+# testdata/report, with these variables. OUT points into $RUN_TMP so the
+# golden file records what the export wrote.
+check-finding:
+  env: { RPT_FINDING_ID: F-005 }
+  exit: 0
+  golden: true
+check-page:
+  env: { RPT_PAGE_ID: P-001 }
+  exit: 0
+  golden: true
+add-screenshot:
+  env: { RPT_FINDING_ID: F-002, CAPTION: TLS 1.0 handshake, FILE: $TESTDATA/shot.png }
+  exit: 0
+  golden: true
+add-page-screenshot:
+  env: { RPT_PAGE_ID: P-001, CAPTION: Overview, FILE: $TESTDATA/shot.png }
+  exit: 0
+  golden: true
+export-report:
+  # The planted problems (S-99, the secrets) stop it at the gate.
+  - name: gate
+    env: { OUT: $RUN_TMP/out, RENDER: 'rpt render-md --force --out "$OUT"' }
+    exit: 1
+    golden: true
+  # With them cleared, the gate passes on warnings and the report renders.
+  - name: clean
+    setup:
+      - rpt finding set F-002 targets S-12
+      - rpt finding remove --yes F-006
+      - rpt page remove --yes --cleanup P-001
+    env: { OUT: $RUN_TMP/out, RENDER: 'rpt render-md --force --out "$OUT"' }
+    exit: 0
+    golden: true
+export-redacted:
+  - name: plain
+    setup: [rpt finding set F-002 targets S-12]
+    env: { OUT: $RUN_TMP/out, HOSTS: no, TERMS: '', RENDER: 'rpt render-md --force --out "$OUT"' }
+    exit: 0
+    golden: true
+  - name: hosts-terms
+    setup: [rpt finding set F-002 targets S-12]
+    env: { OUT: $RUN_TMP/out, HOSTS: yes, TERMS: $TESTDATA/redact-terms.txt, RENDER: 'rpt render-md --force --out "$OUT"' }
+    exit: 0
+    golden: true
+  # rpt validate stops it on the planted S-99.
+  - name: gate
+    env: { OUT: $RUN_TMP/out, HOSTS: no, TERMS: '', RENDER: 'rpt render-md --force --out "$OUT"' }
+    exit: 1

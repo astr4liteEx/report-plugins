@@ -22,3 +22,5 @@ chains:
     steps: ['true']
   untested:
     steps: ['true']
+  missing-plugin:
+    steps: [{ run: 'rpt nosuchplugin', allow_failure: true }]

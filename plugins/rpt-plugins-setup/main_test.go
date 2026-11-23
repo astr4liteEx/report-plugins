@@ -7,12 +7,16 @@ import (
 	"encoding/hex"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
 
 	"github.com/astr4liteEx/checks"
 	"github.com/astr4liteEx/checks/backend"
+
+	rptplugins "github.com/astr4liteEx/rpt-plugins"
 )
 
 func setup(t *testing.T, args ...string) (int, string, string, *checks.Versions) {
@@ -64,5 +68,31 @@ func TestPinsCoverPlatforms(t *testing.T) {
 				t.Errorf("%s has no %s build", name, p)
 			}
 		}
+	}
+}
+
+// chains installs the shipped chains, header first, rewriting the file whole
+// and leaving config.yaml alone.
+func TestChains(t *testing.T) {
+	cfg := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", cfg)
+	dir := filepath.Join(cfg, "rpt-tui", "chains.d")
+	os.MkdirAll(dir, 0o755)
+	os.WriteFile(filepath.Join(cfg, "rpt-tui", "config.yaml"), []byte("theme: charm\n"), 0o644)
+	os.WriteFile(filepath.Join(dir, "rpt-plugins.yaml"), []byte("chains: {old: {steps: [true]}}\n"), 0o644)
+	code, stdout, stderr, _ := setup(t, "chains")
+	path := filepath.Join(dir, "rpt-plugins.yaml")
+	if code != 0 || stdout != "chains: installed at "+path+"\n" {
+		t.Fatalf("exit %d stdout %q stderr %q", code, stdout, stderr)
+	}
+	got, _ := os.ReadFile(path)
+	if !strings.HasPrefix(string(got), "# Managed by rpt-plugins "+rptplugins.Pins().Repo) || !strings.HasSuffix(string(got), string(rptplugins.Chains)) {
+		t.Errorf("chains file:\n%s", got)
+	}
+	if cfgYAML, _ := os.ReadFile(filepath.Join(cfg, "rpt-tui", "config.yaml")); string(cfgYAML) != "theme: charm\n" {
+		t.Errorf("config.yaml changed: %q", cfgYAML)
+	}
+	if left, _ := filepath.Glob(filepath.Join(dir, ".rpt-plugins-*")); len(left) > 0 {
+		t.Errorf("temporary files left: %v", left)
 	}
 }

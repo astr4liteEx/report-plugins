@@ -32,15 +32,38 @@ var (
 	kinds     = []string{"text", "file", "scope", "choice", "flag"}
 	nameRE    = regexp.MustCompile(`^[a-z0-9-]+$`)
 	paramRE   = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
+	// rptCallRE finds the commands a step calls: rpt <command>.
+	rptCallRE = regexp.MustCompile(`(?:^|[\s|;&(])rpt\s+([a-z][a-z0-9-]*)`)
 )
 
-// ChainRun is one chain's test in chains/conformance.yaml: the variables
+// ChainRun is one test of a chain in chains/conformance.yaml: the variables
 // rpt-tui would set (selection and parameters) and the exit expected.
 type ChainRun struct {
+	// Name tells a chain's runs apart; the golden file is
+	// testdata/expect/chain-<chain>[-<name>].txt.
+	Name string            `yaml:"name"`
 	Env  map[string]string `yaml:"env"`
-	Exit int               `yaml:"exit"`
-	// Golden, when set, holds the run as testdata/expect/chain-<name>.txt.
+	// Setup lines run in the fixture copy before the chain, unrecorded,
+	// e.g. to clear the planted problems so a gate passes.
+	Setup []string `yaml:"setup"`
+	Exit  int      `yaml:"exit"`
+	// Golden, when set, compares the run with its golden file.
 	Golden bool `yaml:"golden"`
+}
+
+// ChainRuns is one run (a map) or several (a list).
+type ChainRuns []ChainRun
+
+func (c *ChainRuns) UnmarshalYAML(n *yaml.Node) error {
+	if n.Kind == yaml.SequenceNode {
+		return n.Decode((*[]ChainRun)(c))
+	}
+	var one ChainRun
+	if err := n.Decode(&one); err != nil {
+		return err
+	}
+	*c = ChainRuns{one}
+	return nil
 }
 
 // checkChains checks chains/rpt-plugins.yaml against what rpt-tui reads,
@@ -105,10 +128,16 @@ func (h *Harness) checkChains() *Result {
 		if !r.check(at+"/steps", err == nil, "%v", err) {
 			continue
 		}
+		// A missing plugin would pass a step with allow_failure unnoticed.
+		for _, s := range steps {
+			for _, m := range rptCallRE.FindAllStringSubmatch(s.Run, -1) {
+				r.check(at+"/commands", slices.Contains(taken, m[1]), "rpt %s isn't a command or installed plugin", m[1])
+			}
+		}
 		chains = append(chains, chain{name, steps})
 	}
 
-	var runs map[string]ChainRun
+	var runs map[string]ChainRuns
 	cb, err := os.ReadFile(filepath.Join(h.Chains, "conformance.yaml"))
 	if err == nil {
 		dec := yaml.NewDecoder(bytes.NewReader(cb))
@@ -119,11 +148,13 @@ func (h *Harness) checkChains() *Result {
 		}
 	}
 	for _, c := range chains {
-		run, ok := runs[c.name]
-		if !r.check("chains/"+c.name+"/tested", ok, "no entry in chains/conformance.yaml") {
+		list, ok := runs[c.name]
+		if !r.check("chains/"+c.name+"/tested", ok && len(list) > 0, "no entry in chains/conformance.yaml") {
 			continue
 		}
-		h.runChain(r, c.name, c.steps, run)
+		for _, run := range list {
+			h.runChain(r, c.name, c.steps, run)
+		}
 	}
 	return r
 }
@@ -187,7 +218,11 @@ func (h *Harness) commandNames(r *Result) []string {
 // another in the report folder, stopping at the first failure unless the
 // step allows it.
 func (h *Harness) runChain(r *Result, name string, steps []step, run ChainRun) {
-	at := "chains/" + name + "/run"
+	id := name
+	if run.Name != "" {
+		id += "-" + run.Name
+	}
+	at := "chains/" + id + "/run"
 	report, err := h.Box.NewReport()
 	if err != nil {
 		r.fail(at, "%v", err)
@@ -198,6 +233,13 @@ func (h *Harness) runChain(r *Result, name string, steps []step, run ChainRun) {
 	env := h.Box.Env(home, false, "RPT_REPORT_DIR="+report, "RUN_TMP="+tmp)
 	for k, v := range run.Env {
 		env = append(env, k+"="+strings.NewReplacer("$REPORT", report, "$RUN_TMP", tmp, "$TESTDATA", filepath.Join(h.Root, "testdata")).Replace(v))
+	}
+	for i, s := range run.Setup {
+		e, err := h.Box.Run(Cmd{Args: []string{"/bin/bash", "-o", "pipefail", "-c", s}, Dir: report, Env: env})
+		if err != nil || e.Code != 0 {
+			r.fail(at+"/setup", "setup %d (%s): %v %s", i+1, s, err, firstLine(e.Stderr))
+			return
+		}
 	}
 	before, _ := snapshot(report)
 	var all Exec
@@ -224,7 +266,7 @@ func (h *Harness) runChain(r *Result, name string, steps []step, run ChainRun) {
 	after, _ := snapshot(report)
 	tmpTree, _ := snapshot(tmp)
 	got := golden(all, false, before.Diff(after), Tree{}.Diff(tmpTree), map[string]string{report: "$REPORT", tmp: "$RUN_TMP", h.Box.Dir: "$SANDBOX"})
-	path := filepath.Join(h.Expect, "chain-"+name+".txt")
+	path := filepath.Join(h.Expect, "chain-"+id+".txt")
 	if h.Update {
 		os.WriteFile(path, []byte(got), 0o644)
 		return

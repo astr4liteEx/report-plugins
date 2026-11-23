@@ -1,0 +1,64 @@
+# rpt-tui chains for the stock plugins, installed to
+# ~/.config/rpt-tui/chains.d/rpt-plugins.yaml by `rpt plugins-setup chains`.
+# That file is rewritten on every install: to change a chain or give it a
+# key, define one of the same name in rpt-tui's config.yaml.
+chains:
+  check-finding:
+    description: Lint, spelling, style and secrets on the selected finding
+    needs: finding
+    steps:
+      - { run: 'rpt lint "$RPT_FINDING_ID"', allow_failure: true }
+      - { run: 'rpt spag "$RPT_FINDING_ID"', allow_failure: true }
+      - { run: 'rpt style "$RPT_FINDING_ID"', allow_failure: true }
+      - { run: 'rpt secrets "$RPT_FINDING_ID"', allow_failure: true }
+
+  check-page:
+    description: Lint, spelling, style and secrets on the selected page
+    needs: page
+    steps:
+      - { run: 'rpt lint "$RPT_PAGE_ID"', allow_failure: true }
+      - { run: 'rpt spag "$RPT_PAGE_ID"', allow_failure: true }
+      - { run: 'rpt style "$RPT_PAGE_ID"', allow_failure: true }
+      - { run: 'rpt secrets "$RPT_PAGE_ID"', allow_failure: true }
+
+  add-screenshot:
+    description: Add a captioned image to the selected finding's PoC, from a file or the clipboard
+    needs: finding
+    params:
+      CAPTION: { kind: text }
+      FILE: { kind: file, optional: true }
+    steps:
+      - 'rpt screenshot "$RPT_FINDING_ID" --caption "$CAPTION" ${FILE:+"$FILE"} $([ -n "$FILE" ] || echo --clipboard)'
+
+  add-page-screenshot:
+    description: Add a captioned image to the selected page, from a file or the clipboard
+    needs: page
+    params:
+      CAPTION: { kind: text }
+      FILE: { kind: file, optional: true }
+    steps:
+      - 'rpt screenshot "$RPT_PAGE_ID" --caption "$CAPTION" ${FILE:+"$FILE"} $([ -n "$FILE" ] || echo --clipboard)'
+
+  export-report:
+    description: Check the report (rpt check), then render it to OUT, a folder outside the report
+    params:
+      OUT: { kind: text, remember: true }
+      RENDER: { kind: text, default: 'rpt render-md --force --out "$OUT"', remember: true }
+    steps:
+      - rpt check
+      - 'export OUT="${OUT/#\~/$HOME}"; rpt assemble | eval "$RENDER"'
+
+  export-redacted:
+    description: Validate, mask secrets (and optionally hosts and terms), then render to OUT
+    params:
+      OUT: { kind: text, remember: true }
+      TERMS: { kind: file, optional: true, remember: true }
+      HOSTS: { kind: flag }
+      RENDER: { kind: text, default: 'rpt render-md --force --out "$OUT"', remember: true }
+    steps:
+      - rpt validate
+      - >-
+        export OUT="${OUT/#\~/$HOME}";
+        rpt assemble
+        | rpt redact --out "$RUN_TMP/redacted" ${TERMS:+--terms "$TERMS"} $([ "$HOSTS" = yes ] && echo --hosts)
+        | eval "$RENDER"

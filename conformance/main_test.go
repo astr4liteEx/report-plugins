@@ -60,7 +60,7 @@ func TestChains(t *testing.T) {
 	for _, want := range []string{
 		"chains/check/name-free", "chains/fakecheck/name-free", `chains/bad-keys/keys: unknown key "colour"`,
 		"chains/bad-keys/no-hotkey", "chains/bad-keys/needs", "chains/bad-keys/param-name", "chains/bad-keys/param-kind",
-		"chains/untested/tested",
+		"chains/untested/tested", "chains/missing-plugin/commands",
 	} {
 		if !strings.Contains(out, "FAIL  "+want) {
 			t.Errorf("didn't catch %s", want)
@@ -69,8 +69,8 @@ func TestChains(t *testing.T) {
 	if strings.Contains(out, "chains/check-fake-page/") {
 		t.Errorf("the good chain failed")
 	}
-	if strings.Count(out, "FAIL  ") != 8 {
-		t.Errorf("want exactly 8 failures")
+	if strings.Count(out, "FAIL  ") != 9 {
+		t.Errorf("want exactly 9 failures")
 	}
 	if t.Failed() {
 		t.Log(out)
