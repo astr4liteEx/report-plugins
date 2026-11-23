@@ -1,7 +1,7 @@
 // Command rpt-plugins-setup installs what the stock plugins need besides
 // themselves: `rpt plugins-setup backends` downloads each pinned backend,
-// checks its sha256 against the checks tool's versions file, and puts it in
-// checks' backends folder (the same as `checks setup`); `rpt plugins-setup
+// checks its sha256 against the themis tool's versions file, and puts it in
+// themis' backends folder (the same as `themis setup`); `rpt plugins-setup
 // chains` installs the rpt-tui chains in rpt-tui's chains.d. With no argument it does both. It touches the network only here.
 package main
 
@@ -20,8 +20,8 @@ import (
 
 	"github.com/astr4liteEx/rpt/sdk"
 
-	"github.com/astr4liteEx/checks"
-	"github.com/astr4liteEx/checks/backend"
+	"github.com/astr4liteEx/themis"
+	"github.com/astr4liteEx/themis/backend"
 
 	rptplugins "github.com/astr4liteEx/rpt-plugins"
 	"github.com/astr4liteEx/rpt-plugins/internal/problems"
@@ -45,11 +45,11 @@ func main() {
 	d := description()
 	client := &http.Client{Timeout: 5 * time.Minute}
 	sdk.Main(sdk.Plugin{Description: d, Run: func(args []string, _ io.Reader, stdout, stderr io.Writer) int {
-		return run(context.Background(), d, client, checks.Pins(), args, stdout, stderr)
+		return run(context.Background(), d, client, themis.Pins(), args, stdout, stderr)
 	}})
 }
 
-func run(ctx context.Context, d sdk.Description, client *http.Client, pins checks.Versions, args []string, stdout, stderr io.Writer) int {
+func run(ctx context.Context, d sdk.Description, client *http.Client, pins themis.Versions, args []string, stdout, stderr io.Writer) int {
 	out := problems.New(command, stdout, stderr)
 	what := ""
 	switch {
@@ -122,7 +122,7 @@ func installChains(version string, chains []byte) (string, error) {
 }
 
 // backends installs every pinned backend for this OS and arch, in name order.
-func backends(ctx context.Context, out *problems.Out, client *http.Client, pins checks.Versions, stdout io.Writer) int {
+func backends(ctx context.Context, out *problems.Out, client *http.Client, pins themis.Versions, stdout io.Writer) int {
 	platform := runtime.GOOS + "/" + runtime.GOARCH
 	names := slices.Sorted(func(yield func(string) bool) {
 		for n := range pins.Backends {

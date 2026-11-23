@@ -11,8 +11,8 @@ import (
 
 	"github.com/astr4liteEx/rpt/sdk"
 
-	leaks "github.com/astr4liteEx/checks/secrets"
 	"github.com/astr4liteEx/rpt-plugins/internal/rpttest"
+	leaks "github.com/astr4liteEx/themis/secrets"
 )
 
 // secrets runs rpt-secrets in a fixture copy with rpt.yaml's extra lines.

@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/astr4liteEx/checks/doc"
-	"github.com/astr4liteEx/checks/lint"
 	"github.com/astr4liteEx/rpt/sdk"
+	"github.com/astr4liteEx/themis/doc"
+	"github.com/astr4liteEx/themis/lint"
 
 	"github.com/astr4liteEx/rpt-plugins/internal/rpttest"
 )

@@ -1,6 +1,6 @@
 // Package rptplugins holds what every plugin and the harness share from the
 // repo root: the pins in the versions file. The backends' pins are the
-// checks tool's (checks.Pins).
+// checks tool's (themis.Pins).
 package rptplugins
 
 import (

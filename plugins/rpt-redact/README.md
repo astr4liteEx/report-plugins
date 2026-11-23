@@ -10,7 +10,7 @@ A report going to its client normally passes the `rpt secrets` gate instead. rpt
 
 ## Backend
 
-rpt-redact finds secrets with [betterleaks](https://github.com/betterleaks/betterleaks) **1.10.1** (MIT licence) and the same rules as rpt-secrets, NTLM, NetNTLM, Kerberos and Basic-auth rules included. Both are the [checks](../../../checks) tool's (`checks redact` masks a plain text the same way); this plugin handles the report record and its evidence and applies `x-redact`. It runs offline, in a throwaway folder with a scrubbed environment.
+rpt-redact finds secrets with [betterleaks](https://github.com/betterleaks/betterleaks) **1.10.1** (MIT licence) and the same rules as rpt-secrets, NTLM, NetNTLM, Kerberos and Basic-auth rules included. Both are the [themis](https://github.com/astr4liteEx/themis) tool's (`themis redact` masks a plain text the same way); this plugin handles the report record and its evidence and applies `x-redact`. It runs offline, in a throwaway folder with a scrubbed environment.
 
 ## Install
 
@@ -18,7 +18,7 @@ rpt-redact finds secrets with [betterleaks](https://github.com/betterleaks/bette
 rpt plugins-setup backends
 ```
 
-This (or `checks setup`) installs betterleaks in `~/.local/share/checks/backends/betterleaks-1.10.1/`. rpt-redact looks for it in `$CHECKS_BACKENDS`, then that folder, then `PATH`.
+This (or `themis setup`) installs betterleaks in `~/.local/share/themis/backends/betterleaks-1.10.1/`. rpt-redact looks for it in `$THEMIS_BACKENDS`, then that folder, then `PATH`.
 
 ## Usage
 

@@ -35,7 +35,7 @@ Planted problems, which the golden files in `expect/` record:
   named `.png`, which rpt calls an image, so it isn't scanned. Every value
   is made up. Provider tokens (GitHub, AWS and the like) are kept out of the
   fixture so GitHub's push protection doesn't block it;
-  checks' `secrets/secrets_test.go` builds those at run time.
+  themis' `secrets/secrets_test.go` builds those at run time.
 
 Add one finding per checker when a plugin needs more than this, and list it here.
 

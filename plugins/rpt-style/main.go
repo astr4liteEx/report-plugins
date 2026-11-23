@@ -4,7 +4,7 @@
 // Vale styles under ~/.config/rpt/plugins/style/styles/ and picks them with
 // x-style.styles. It checks body prose, headings, the title and captions,
 // never code or other frontmatter keys, and has no spelling rules (rpt-spag
-// owns spelling). The checking is the checks tool's (checks style); this
+// owns spelling). The checking is the themis tool's (themis style); this
 // plugin reads the report through rpt and applies x-style.
 package main
 
@@ -18,8 +18,8 @@ import (
 
 	"github.com/astr4liteEx/rpt/sdk"
 
-	"github.com/astr4liteEx/checks/backend"
-	"github.com/astr4liteEx/checks/style"
+	"github.com/astr4liteEx/themis/backend"
+	"github.com/astr4liteEx/themis/style"
 
 	rptplugins "github.com/astr4liteEx/rpt-plugins"
 	"github.com/astr4liteEx/rpt-plugins/internal/checker"

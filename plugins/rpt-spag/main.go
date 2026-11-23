@@ -4,7 +4,7 @@
 //
 // It checks the prose a reader sees: every section and heading, the title,
 // and image captions. Frontmatter values other than the title, and code,
-// are skipped. The checking is the checks tool's (checks spell); this
+// are skipped. The checking is the themis tool's (themis spell); this
 // plugin reads the report, its titles and captions through rpt and applies
 // x-spag.
 package main
@@ -21,8 +21,8 @@ import (
 
 	"github.com/astr4liteEx/rpt/sdk"
 
-	"github.com/astr4liteEx/checks/backend"
-	"github.com/astr4liteEx/checks/spell"
+	"github.com/astr4liteEx/themis/backend"
+	"github.com/astr4liteEx/themis/spell"
 
 	rptplugins "github.com/astr4liteEx/rpt-plugins"
 	"github.com/astr4liteEx/rpt-plugins/internal/checker"

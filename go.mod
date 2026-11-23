@@ -5,9 +5,10 @@ go 1.27.0
 toolchain go1.27.4
 
 require (
-	github.com/astr4liteEx/checks v0.0.0
 	github.com/astr4liteEx/rpt v0.2.0
 	github.com/astr4liteEx/rpt/sdk v0.2.0
+	github.com/astr4liteEx/themis v0.1.0
+	github.com/charmbracelet/x/term v0.2.2
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
 	go.yaml.in/yaml/v3 v3.0.6
 	golang.org/x/text v0.44.0
@@ -18,7 +19,6 @@ require (
 	github.com/charmbracelet/colorprofile v0.4.2 // indirect
 	github.com/charmbracelet/ultraviolet v0.0.0-20260205113103-524a6607adb8 // indirect
 	github.com/charmbracelet/x/ansi v0.11.6 // indirect
-	github.com/charmbracelet/x/term v0.2.2 // indirect
 	github.com/charmbracelet/x/termios v0.1.1 // indirect
 	github.com/charmbracelet/x/windows v0.2.2 // indirect
 	github.com/clipperhouse/displaywidth v0.11.0 // indirect
@@ -31,5 +31,3 @@ require (
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.47.0 // indirect
 )
-
-replace github.com/astr4liteEx/checks => ../checks

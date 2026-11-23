@@ -1,10 +1,10 @@
-// Package problems is how a plugin reports: the checks tool's problem
+// Package problems is how a plugin reports: the themis tool's problem
 // output (problem records on stdout and one line each on stderr, or a table
 // on a terminal, and the exit code that follows), named rpt-<command>.
 //
 // Importing it also points a missing backend's message at
 // `rpt plugins-setup backends`, which installs the same pinned backends as
-// `checks setup`.
+// `themis setup`.
 package problems
 
 import (
@@ -12,8 +12,8 @@ import (
 
 	"github.com/astr4liteEx/rpt/sdk"
 
-	"github.com/astr4liteEx/checks/backend"
-	cp "github.com/astr4liteEx/checks/problems"
+	"github.com/astr4liteEx/themis/backend"
+	cp "github.com/astr4liteEx/themis/problems"
 )
 
 func init() { backend.SetupCommand = "rpt plugins-setup backends" }
@@ -26,7 +26,7 @@ const (
 	ExitFailed   = cp.ExitFailed
 )
 
-// Out collects one run's problems; see the checks tool's problems.Out.
+// Out collects one run's problems; see the themis tool's problems.Out.
 type Out = cp.Out
 
 // Source gives a problem's source line for the terminal view.

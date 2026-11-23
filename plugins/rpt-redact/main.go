@@ -6,7 +6,7 @@
 // sections and x- keys included) and the text evidence it links. Changed
 // evidence is copied, masked, into --out and the record points at the
 // copies; the report's own files are never touched. Other records pass
-// through unchanged. Secrets are found by the checks tool's betterleaks
+// through unchanged. Secrets are found by the themis tool's betterleaks
 // rules (those rpt-secrets uses) and masked as [REDACTED:<rule>], allowed
 // ones too. Images aren't read: they pass through, or with --drop-images
 // are left out.
@@ -28,9 +28,9 @@ import (
 
 	"github.com/astr4liteEx/rpt/sdk"
 
-	"github.com/astr4liteEx/checks/backend"
-	"github.com/astr4liteEx/checks/redact"
-	"github.com/astr4liteEx/checks/secrets"
+	"github.com/astr4liteEx/themis/backend"
+	"github.com/astr4liteEx/themis/redact"
+	"github.com/astr4liteEx/themis/secrets"
 
 	rptplugins "github.com/astr4liteEx/rpt-plugins"
 	"github.com/astr4liteEx/rpt-plugins/internal/problems"

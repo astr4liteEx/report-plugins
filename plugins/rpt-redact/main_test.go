@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/astr4liteEx/checks/redact"
-	leaks "github.com/astr4liteEx/checks/secrets"
+	"github.com/astr4liteEx/themis/redact"
+	leaks "github.com/astr4liteEx/themis/secrets"
 
 	"github.com/astr4liteEx/rpt-plugins/internal/rpttest"
 )

@@ -1,8 +1,8 @@
 // Command rpt-lint lints a report's findings and pages as Markdown with
 // rumdl, and reports each lint problem as a warning: `rpt lint [<id>...]`.
 // `rpt lint --diff` prints the fixes rumdl would make, for the user to apply
-// in an editor; it never changes a file. The linting is the checks tool's
-// (checks lint); this plugin reads the report through rpt and applies
+// in an editor; it never changes a file. The linting is the themis tool's
+// (themis lint); this plugin reads the report through rpt and applies
 // x-lint.
 package main
 
@@ -16,8 +16,8 @@ import (
 
 	"github.com/astr4liteEx/rpt/sdk"
 
-	"github.com/astr4liteEx/checks/backend"
-	"github.com/astr4liteEx/checks/lint"
+	"github.com/astr4liteEx/themis/backend"
+	"github.com/astr4liteEx/themis/lint"
 
 	rptplugins "github.com/astr4liteEx/rpt-plugins"
 	"github.com/astr4liteEx/rpt-plugins/internal/checker"

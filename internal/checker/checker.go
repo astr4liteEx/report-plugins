@@ -1,6 +1,6 @@
-// Package checker is what the checker plugins share on top of the checks
-// tool: the report's findings and pages as checks documents, setting
-// errors from checks named against x-<command>, and the context
+// Package checker is what the checker plugins share on top of the themis
+// tool: the report's findings and pages as themis documents, setting
+// errors from themis named against x-<command>, and the context
 // settings.Filter needs to match ignore entries.
 package checker
 
@@ -11,7 +11,7 @@ import (
 
 	"github.com/astr4liteEx/rpt/sdk"
 
-	"github.com/astr4liteEx/checks/doc"
+	"github.com/astr4liteEx/themis/doc"
 
 	"github.com/astr4liteEx/rpt-plugins/internal/problems"
 	"github.com/astr4liteEx/rpt-plugins/internal/rptcli"
@@ -86,7 +86,7 @@ func Docs(out *problems.Out, root string, items rptcli.Items, o Opts) ([]*doc.Do
 	return docs, nil
 }
 
-// Fail ends the run on err from checks: a setting checks can't use is
+// Fail ends the run on err from themis: a setting themis can't use is
 // named in x-<command> and the file that set it; anything else is the
 // check failing. Both exit 3.
 func Fail(out *problems.Out, l *settings.Loaded, err error) int {

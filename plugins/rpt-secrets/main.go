@@ -7,7 +7,7 @@
 // blocks, where pasted output hides secrets) and the text evidence they
 // link. Images aren't scanned. A secret is never printed: messages give a
 // masked preview, and the allow list holds SHA-256 hashes. The scanning is
-// the checks tool's (checks secrets); this plugin reads the report through
+// the themis tool's (themis secrets); this plugin reads the report through
 // rpt and applies x-secrets.
 package main
 
@@ -23,9 +23,9 @@ import (
 
 	"github.com/astr4liteEx/rpt/sdk"
 
-	"github.com/astr4liteEx/checks/backend"
-	"github.com/astr4liteEx/checks/doc"
-	leaks "github.com/astr4liteEx/checks/secrets"
+	"github.com/astr4liteEx/themis/backend"
+	"github.com/astr4liteEx/themis/doc"
+	leaks "github.com/astr4liteEx/themis/secrets"
 
 	rptplugins "github.com/astr4liteEx/rpt-plugins"
 	"github.com/astr4liteEx/rpt-plugins/internal/checker"
