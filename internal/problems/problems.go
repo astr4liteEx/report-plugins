@@ -29,6 +29,9 @@ const (
 // Out collects one run's problems; see the checks tool's problems.Out.
 type Out = cp.Out
 
+// Source gives a problem's source line for the terminal view.
+type Source = cp.Source
+
 // New starts the output for plugin command (as in rpt <command>): stderr
 // lines start rpt-<command>, and problems carry command.
 func New(command string, stdout, stderr io.Writer) *Out {

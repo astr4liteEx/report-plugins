@@ -1,0 +1,12 @@
+# rpt-check on the fixture: rpt validate (the S-99 target) and every
+# checker in this repo, merged in order; and narrowed to two checkers and
+# one finding.
+# No backends: rpt-check has none of its own. A checker failing (its
+# backend missing, say) is covered by main_test.go's fake checkers.
+runs:
+  - name: check
+    args: []
+  - name: check-only
+    args: [--only, "lint,secrets", F-006]
+bad_setting:
+  timeout: soon
