@@ -1,0 +1,15 @@
+# rpt-secrets against the fixture: the page's generic API key; F-006's
+# Basic credentials, database password and allow comment, and the NTLM,
+# NetNTLMv2 and Kerberos hashes in its CRLF text evidence. Its image isn't
+# scanned.
+backends: [betterleaks]
+runs:
+  - name: secrets
+    args: []
+  - name: secrets-no-evidence
+    args: [--no-evidence, F-006]
+  - name: secrets-hash
+    args: [--hash, F-006]
+    output: text
+bad_setting:
+  evidence: maybe

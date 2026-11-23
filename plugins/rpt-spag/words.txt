@@ -41,8 +41,8 @@ wstg
 dkim
 dmarc
 dnssec
-grpc
 graphql
+grpc
 http
 https
 jsonp
@@ -51,23 +51,28 @@ jwts
 kerberos
 ldap
 ldaps
+llmnr
+mdns
 mfa
+nbns
+netbios
 oauth
 oidc
 rdp
-saml
 samesite
+saml
 smb
 smtp
 snmp
-sso
 ssh
+sso
 tls
 totp
 webhook
 webhooks
 websocket
 websockets
+wpad
 
 # Tools
 amass

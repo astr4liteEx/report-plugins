@@ -27,6 +27,16 @@ Planted problems, which the golden files in `expect/` record:
   correct "GitHub Actions". Harper's OrthographicConsistency also flags
   "Github" and "Javascript" (spag).
 
+- `findings/cleartext-credentials.md` (F-006, secrets and redact): HTTP Basic
+  credentials in an `http` fence, a database URL with a password in inline
+  code, and a `gitleaks:allow` comment (which must hide nothing). Its text
+  evidence `evidence/F-006-capture.txt` (CRLF) holds a NetNTLMv2 response,
+  an NTLM hash and a Kerberoast hash. Its "screenshot" is a text placeholder
+  named `.png`, which rpt calls an image, so it isn't scanned. Every value
+  is made up. Provider tokens (GitHub, AWS and the like) are kept out of the
+  fixture so GitHub's push protection doesn't block it;
+  `internal/leaks/leaks_test.go` builds those at run time.
+
 Add one finding per checker when a plugin needs more than this, and list it here.
 
 `expect/<command>.jsonl` holds each plugin's golden output, sorted. Regenerate with `go run ./conformance -update` and review the diff.

@@ -441,6 +441,7 @@ func (h *Harness) checker(p *Plugin, r *Result) {
 	after, _ := snapshot(report)
 	r.check("checker/report-unchanged", before.Diff(after) == "", "the report changed:\n%s", before.Diff(after))
 	ps := h.records(p, r, "checker/c-run", e, report)
+	items := h.itemPaths(report)
 	errs, warns := 0, 0
 	for _, pr := range ps {
 		where := problems.Where(pr)
@@ -464,7 +465,7 @@ func (h *Harness) checker(p *Plugin, r *Result) {
 		}
 		r.check("checker/line", pr.Line <= n, "%s: line past the file's end (%d lines)", where, n)
 		r.check("checker/column", pr.Column == 0 || pr.Line > 0, "%s: a column without a line", where)
-		if strings.HasPrefix(pr.Path, "findings/") || strings.HasPrefix(pr.Path, "pages/") {
+		if _, item := items[pr.Path]; item {
 			r.check("checker/rev", pr.Rev != "", "%s: a problem about a finding or page needs its rev", where)
 		}
 	}
@@ -495,19 +496,7 @@ func (h *Harness) byID(p *Plugin, r *Result, ps []sdk.Problem) {
 	if err != nil {
 		return
 	}
-	ids := map[string]string{} // path -> id
-	for _, kind := range []string{"finding", "page"} {
-		e, err := h.rpt(report, kind, "get", "--json")
-		if err != nil {
-			continue
-		}
-		for _, l := range nonEmptyLines(e.Stdout) {
-			var v struct{ Kind, ID, Path string }
-			if json.Unmarshal(l, &v) == nil && v.ID != "" {
-				ids[v.Path] = v.ID
-			}
-		}
-	}
+	ids := h.itemPaths(report)
 	tried := map[string]bool{}
 	for _, pr := range ps {
 		id, ok := ids[pr.Path]
@@ -520,6 +509,8 @@ func (h *Harness) byID(p *Plugin, r *Result, ps []sdk.Problem) {
 			r.fail("checker/by-id", "%v", err)
 			continue
 		}
+		// The item's own evidence is part of it (rpt-secrets scans it).
+		own := h.evidencePaths(report, id)
 		var bad []string
 		got := 0
 		for _, l := range nonEmptyLines(e.Stdout) {
@@ -529,7 +520,7 @@ func (h *Harness) byID(p *Plugin, r *Result, ps []sdk.Problem) {
 			}
 			if q.Path == pr.Path {
 				got++
-			} else if q.Path != settings.ReportFile {
+			} else if q.Path != settings.ReportFile && !own[q.Path] {
 				bad = append(bad, q.Path)
 			}
 		}
@@ -538,6 +529,42 @@ func (h *Harness) byID(p *Plugin, r *Result, ps []sdk.Problem) {
 	if len(tried) == 0 {
 		r.skip("checker/by-id", "the fixture gives this checker no problem in a finding or page")
 	}
+}
+
+// itemPaths maps each finding and page file, relative to the report, to its
+// ID.
+func (h *Harness) itemPaths(report string) map[string]string {
+	ids := map[string]string{}
+	for _, kind := range []string{"finding", "page"} {
+		e, err := h.rpt(report, kind, "get", "--json")
+		if err != nil {
+			continue
+		}
+		for _, l := range nonEmptyLines(e.Stdout) {
+			var v struct{ Kind, ID, Path string }
+			if json.Unmarshal(l, &v) == nil && v.ID != "" {
+				ids[v.Path] = v.ID
+			}
+		}
+	}
+	return ids
+}
+
+// evidencePaths are the evidence files a finding or page links, relative
+// to the report.
+func (h *Harness) evidencePaths(report, id string) map[string]bool {
+	out := map[string]bool{}
+	e, err := h.rpt(report, "evidence", "get", "--json", id)
+	if err != nil {
+		return out
+	}
+	for _, l := range nonEmptyLines(e.Stdout) {
+		var v struct{ Path string }
+		if json.Unmarshal(l, &v) == nil && v.Path != "" {
+			out[v.Path] = true
+		}
+	}
+	return out
 }
 
 // terminal: on a terminal the output is for people, never records.
