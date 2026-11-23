@@ -114,6 +114,6 @@ A finding rpt can't read is skipped with a notice on stderr; `rpt validate` repo
 
 - It never fixes anything; the fix is in each message.
 - Some checks overlap: Harper (rpt-spag) also flags "very unique" and product names like "Github", and rumdl (rpt-lint) also flags "click here" link text. Turn one off with `disable` if the doubles bother you.
-- The write-good, proselint and alex styles aren't bundled yet. Install them as team styles to use them.
+- The write-good, proselint and alex styles aren't bundled. Install them as team styles to use them: download a release from [vale-cli/write-good](https://github.com/vale-cli/write-good) (MIT), [vale-cli/proselint](https://github.com/vale-cli/proselint) (BSD-3-Clause) or [vale-cli/alex](https://github.com/vale-cli/alex) (MIT) and unpack its style folder into `~/.config/rpt/plugins/style/styles/`.
 - A match that runs across a line break is reported on its first line.
 - Linux is tested. The darwin builds are provided but untested. Windows isn't supported.
