@@ -104,7 +104,7 @@ func run(ctx context.Context, d sdk.Description, args []string, stdout, stderr i
 	for _, p := range items.Missing {
 		out.Pass(p)
 	}
-	docs, err := checker.Docs(out, root, items, checker.Opts{})
+	docs, err := checker.Docs(out, root, items, checker.Opts{ShowLines: true})
 	if err != nil {
 		return out.Fail("%v", err)
 	}

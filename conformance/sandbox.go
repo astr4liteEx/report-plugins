@@ -158,9 +158,9 @@ func (s *Sandbox) Run(c Cmd) (Exec, error) {
 	return e, nil
 }
 
-// RunTerminal runs c with stdout on a pseudo-terminal, through script(1),
-// and returns what the terminal showed. ok is false when script isn't
-// available.
+// RunTerminal runs c with stdout and stderr on a pseudo-terminal, as a
+// person runs it, through script(1), and returns what the terminal showed.
+// ok is false when script isn't available.
 func (s *Sandbox) RunTerminal(c Cmd) (out []byte, ok bool, err error) {
 	script, err := exec.LookPath("script")
 	if err != nil {
@@ -170,7 +170,7 @@ func (s *Sandbox) RunTerminal(c Cmd) (out []byte, ok bool, err error) {
 	if !strings.Contains(prog, "/") {
 		prog = filepath.Join(s.Bin, prog)
 	}
-	line := shellQuote(append([]string{prog}, c.Args[1:]...)) + " </dev/null 2>/dev/null"
+	line := shellQuote(append([]string{prog}, c.Args[1:]...)) + " </dev/null"
 	e, err := s.Run(Cmd{Args: []string{script, "-qec", line, "/dev/null"}, Dir: c.Dir, Env: append(c.Env, "TERM=dumb"), Timeout: c.Timeout})
 	return e.Stdout, true, err
 }

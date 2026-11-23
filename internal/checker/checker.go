@@ -26,6 +26,9 @@ type Opts struct {
 	MarkdownOnly bool
 	// Titles adds each item's title as a piece (spell checks it).
 	Titles bool
+	// ShowLines lets the terminal view show each problem's source line.
+	// Never for rpt-secrets: the line would show the secret.
+	ShowLines bool
 }
 
 // Docs reads the findings and pages in items as documents named by their
@@ -54,6 +57,21 @@ func Docs(out *problems.Out, root string, items rptcli.Items, o Opts) ([]*doc.Do
 		}
 		docs = append(docs, d)
 		return nil
+	}
+	if o.ShowLines {
+		defer func() {
+			byPath := map[string]*doc.Doc{}
+			for _, d := range docs {
+				byPath[d.Path] = d
+			}
+			out.Source = func(path string, n int) (string, bool) {
+				d := byPath[path]
+				if d == nil || n < 1 || n > strings.Count(string(d.Text), "\n")+1 {
+					return "", false
+				}
+				return d.Line(n), true
+			}
+		}()
 	}
 	for _, f := range items.Findings {
 		if err := add(f.ID, f.Title, f.Rev, f.Lines); err != nil {

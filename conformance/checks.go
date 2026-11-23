@@ -567,7 +567,9 @@ func (h *Harness) evidencePaths(report, id string) map[string]bool {
 	return out
 }
 
-// terminal: on a terminal the output is for people, never records.
+// terminal: on a terminal the output is for people, never records. Both
+// streams are the terminal, as for a person: problems may show on either
+// (rpt shows them on stderr).
 func (h *Harness) terminal(p *Plugin, r *Result, expectOutput bool) {
 	report, err := h.Box.NewReport()
 	if err != nil {
