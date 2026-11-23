@@ -91,8 +91,8 @@ func Lookup(name, version string) (*Backend, error) {
 			return b, nil
 		}
 	}
-	if data := DataDir(); data != "" {
-		if p := filepath.Join(data, "rpt-plugins", "backends", name+"-"+version, name); isExecutable(p) {
+	if DataDir() != "" {
+		if p := PrivatePath(name, version); isExecutable(p) {
 			b.Path, b.Pinned = p, true
 			return b, nil
 		}
