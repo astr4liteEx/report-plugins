@@ -296,9 +296,12 @@ func (h *Harness) goldenRuns(p *Plugin, r *Result) {
 		if !p.has(sdk.RoleWriter) {
 			r.check(name+"/report-unchanged", changes == "", "the report changed:\n%s", changes)
 		}
-		h.records(p, r, name, e, report)
+		text := run.Output == "text"
+		if !text {
+			h.records(p, r, name, e, report)
+		}
 		outTree, _ := snapshot(out)
-		got := golden(e, p.has(sdk.RoleChecker), changes, Tree{}.Diff(outTree), map[string]string{report: "$REPORT", out: "$OUT", h.Box.Dir: "$SANDBOX"})
+		got := golden(e, p.has(sdk.RoleChecker) && !text, changes, Tree{}.Diff(outTree), map[string]string{report: "$REPORT", out: "$OUT", h.Box.Dir: "$SANDBOX"})
 		path := filepath.Join(h.Expect, run.Name+".txt")
 		if h.Update {
 			os.MkdirAll(filepath.Dir(path), 0o755)
@@ -323,9 +326,16 @@ func (h *Harness) goldenRuns(p *Plugin, r *Result) {
 func golden(e Exec, sortStdout bool, reportDiff, outDiff string, paths map[string]string) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "exit: %d\n--- stdout\n", e.Code)
-	lines := nonEmptyLines(e.Stdout)
+	// Sorted output drops blank lines; unsorted output (a text mode, a
+	// chain's log) is held as written, since its blank lines can matter.
+	var lines [][]byte
 	if sortStdout {
+		lines = nonEmptyLines(e.Stdout)
 		slices.SortFunc(lines, bytes.Compare)
+	} else {
+		for l := range bytes.Lines(e.Stdout) {
+			lines = append(lines, bytes.TrimRight(l, "\n"))
+		}
 	}
 	for _, l := range lines {
 		b.Write(l)

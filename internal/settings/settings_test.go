@@ -101,6 +101,20 @@ func TestUnknownKeyWarns(t *testing.T) {
 	}
 }
 
+func TestBadNamesTheFile(t *testing.T) {
+	setup(t, "x-demo:\n  words: [nmap]\n", "dialect: us\n")
+	l, err := Load(context.Background(), "demo", []byte(schema), &demo{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if u := l.Bad("no", "words", "0"); u.File != "rpt.yaml" || u.Key != "x-demo.words.0" {
+		t.Errorf("report key: %+v", u)
+	}
+	if u := l.Bad("no", "dialect"); u.File != UserFile("demo") {
+		t.Errorf("user key: %+v", u)
+	}
+}
+
 func TestUnusableValue(t *testing.T) {
 	for _, c := range []struct{ report, user, file, key string }{
 		{"x-demo:\n  dialect: fr\n", "", "rpt.yaml", "x-demo.dialect"},

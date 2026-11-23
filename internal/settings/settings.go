@@ -52,6 +52,15 @@ type Loaded struct {
 	// Rev is rpt.yaml's rev: where a settings problem points.
 	Line int
 	Rev  string
+
+	report any // the report's own x-<command> section, to tell where a key came from
+}
+
+// Bad is an Unusable for the setting at x-<command>.<at...>, naming the
+// file that set it: for a value the backend rejects that the schema can't
+// catch (an unknown rumdl option).
+func (l *Loaded) Bad(problem string, at ...string) *Unusable {
+	return &Unusable{File: l.file(l.report, at), Key: l.key(at), Problem: problem}
 }
 
 // UserFile is the user's config file for command: $XDG_CONFIG_HOME, else
@@ -91,11 +100,10 @@ func Load(ctx context.Context, command string, schema []byte, v any) (*Loaded, e
 	if err != nil || merged == nil {
 		return l, err
 	}
-	var report any
 	if raw, ok := cfg.Extra[member]; ok {
-		report, _ = jsonschema.UnmarshalJSON(bytes.NewReader(raw))
+		l.report, _ = jsonschema.UnmarshalJSON(bytes.NewReader(raw))
 	}
-	if err := l.check(schema, merged, report); err != nil {
+	if err := l.check(schema, merged, l.report); err != nil {
 		return l, err
 	}
 	if err := json.Unmarshal(merged, v); err != nil {

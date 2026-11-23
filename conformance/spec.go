@@ -36,6 +36,10 @@ type Run struct {
 	Stdin string `yaml:"stdin"`
 	// Env adds NAME=value entries.
 	Env []string `yaml:"env"`
+	// Output is "records" (the default: every stdout line is a record) or
+	// "text", for a mode that prints something else, such as rpt lint
+	// --diff. A text run's stdout is held to the golden file unsorted.
+	Output string `yaml:"output"`
 }
 
 func loadSpec(path string) (Spec, error) {
@@ -58,6 +62,9 @@ func loadSpec(path string) (Spec, error) {
 			return s, fmt.Errorf("%s: two runs named %s", path, r.Name)
 		}
 		seen[r.Name] = true
+		if r.Output != "" && r.Output != "records" && r.Output != "text" {
+			return s, fmt.Errorf("%s: run %s: output is records or text, not %q", path, r.Name, r.Output)
+		}
 	}
 	return s, nil
 }
