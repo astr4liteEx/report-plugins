@@ -24,7 +24,7 @@ rpt keeps a penetration test report as a plain folder of Markdown findings and p
 
 ## Install
 
-You need [rpt](https://github.com/astr4liteEx/rpt) **v0.2.0** (record schema 3, report format 2). A newer rpt that changes either hides these plugins until a release here supports it.
+You need [rpt](https://github.com/astr4liteEx/rpt) **v0.2.0** (report kind schema 3, report format 2; the plugins declare the exact kinds they depend on). A newer rpt that changes a required kind hides these plugins until a release here supports it.
 
 **From a release:** download `rpt-plugins_<version>_<os>_<arch>.tar.gz` (`linux` or `darwin`, `amd64` or `arm64`), check it against `SHA256SUMS`, and put the `rpt-*` programs on your `PATH`:
 
@@ -95,7 +95,7 @@ rpt assemble | rpt redact --hosts | rpt render-md --out ../share-redacted
 | [`rpt secrets`](plugins/rpt-secrets) | checker | Secrets in findings, pages and text evidence with betterleaks, plus NTLM, Kerberos and Basic-auth rules |
 | [`rpt check`](plugins/rpt-check) | | Runs `rpt validate` and every checker plugin, merges their problems, one exit code |
 | [`rpt redact`](plugins/rpt-redact) | filter | Masks secrets, and optionally client names and hosts, in an assembled report and its text evidence |
-| [`rpt screenshot`](plugins/rpt-screenshot) | writer | Adds an image from a file or the clipboard to a finding or page, captioned and linked |
+| [`rpt screenshot`](plugins/rpt-screenshot) | sink | Adds an image from a file or the clipboard to a finding or page, captioned and linked |
 | [`rpt render-md`](plugins/rpt-render-md) | renderer | Renders an assembled report as a portable, lint-clean `report.md` with its evidence |
 | [`rpt plugins-setup`](plugins/rpt-plugins-setup) | | Downloads the pinned backends and installs the rpt-tui chains |
 

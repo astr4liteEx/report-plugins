@@ -1,6 +1,6 @@
 # Every pinned version in rpt-plugins, and nowhere else.
 # rpt-plugins: this repo's release; every plugin's --describe reports it.
-# rpt: the rpt release CI tests against (record schema 3, report format 2).
+# rpt: the rpt release CI tests against (report kind schema 3, report format 2).
 # The backends (rumdl, harper-cli, vale, betterleaks) are pinned in the
 # themis tool's own versions file; go.mod pins themis.
 rpt-plugins: v0.1.0

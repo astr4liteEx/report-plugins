@@ -4,7 +4,7 @@ toolchain go1.27.4
 
 use (
 	.
-	../rpt-3.3
-	../rpt-3.3/sdk
-	../../../../chainkit
+	../rpt
+	../rpt/sdk
+	../chainkit
 )
