@@ -28,7 +28,8 @@ plugins=$(find plugins -mindepth 1 -maxdepth 1 -type d -name 'rpt-*' -printf '%f
 )
 
 scripts/release.sh --snapshot --output "$tmp/one"
-scripts/release.sh --snapshot --output "$tmp/two"
+# Archive bytes must not depend on the caller's umask.
+(umask 077; scripts/release.sh --snapshot --output "$tmp/two")
 for name in SHA256SUMS rpt-plugins_snapshot_linux_amd64.tar.gz rpt-plugins_snapshot_linux_arm64.tar.gz; do
 	cmp "$tmp/one/$name" "$tmp/two/$name"
 done
