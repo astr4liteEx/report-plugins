@@ -46,7 +46,7 @@ func Rpt(t testing.TB) string {
 		}
 		tried = append(tried, path)
 	}
-	msg := "no rpt v0.2.0 found (run scripts/check.sh, or set RPT_BIN); tried %v"
+	msg := "no rpt advertising report schema 3 and format 2 found (run scripts/check.sh, or set RPT_BIN); tried %v"
 	if os.Getenv("CI") == "true" {
 		t.Fatalf(msg, tried)
 	}

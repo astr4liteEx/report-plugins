@@ -10,9 +10,14 @@ rpt_pin=$(pin rpt)
 bin="$PWD/.cache/bin"
 mkdir -p "$bin"
 
-# The pinned rpt, built once into .cache/bin.
-if ! "$bin/rpt" version 2>/dev/null | grep -q "^rpt $rpt_pin\b" &&
-   ! "$bin/rpt" version --json 2>/dev/null | grep -q "\"version\":\"$rpt_pin\""; then
+# rpt for the protocol tests. A sibling checkout is the current protocol and
+# must win over any cached or pinned binary; a standalone checkout installs
+# the pinned release instead.
+if [ -d ../rpt/cmd/rpt ]; then
+	echo "== building rpt from ../rpt"
+	go -C ../rpt build -o "$bin/rpt" ./cmd/rpt
+elif ! "$bin/rpt" version 2>/dev/null | grep -q "^rpt $rpt_pin\b" &&
+     ! "$bin/rpt" version --json 2>/dev/null | grep -q "\"version\":\"$rpt_pin\""; then
 	echo "== installing rpt $rpt_pin"
 	GOBIN="$bin" go install "github.com/astr4liteEx/rpt/cmd/rpt@$rpt_pin"
 fi

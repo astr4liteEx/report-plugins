@@ -2,11 +2,43 @@ package main
 
 import (
 	"bytes"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/astr4liteEx/rpt-plugins/internal/rpttest"
 )
+
+// findRpt must read the per-kind contract. rpt before step 3.3 announced a
+// tool-wide schema_version 3 and no schema_versions; that is not an
+// advertisement of report schema 3 and must not be selected.
+func TestFindRptRequiresPerKindAdvertisement(t *testing.T) {
+	dir := t.TempDir()
+	fake := func(name, line string) string {
+		p := filepath.Join(dir, name)
+		if err := os.WriteFile(p, []byte("#!/bin/sh\necho '"+line+"'\n"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+	t.Setenv("RPT_BIN", "")
+	t.Setenv("PATH", t.TempDir()) // nothing named rpt to fall back to
+
+	old := fake("rpt-old", `{"kind":"version","version":"v0.2.1","schema_version":3,"format":2}`)
+	if _, _, err := findRpt(dir, old); err == nil {
+		t.Fatal("findRpt accepted a tool-wide schema_version without schema_versions")
+	}
+
+	current := fake("rpt-current", `{"kind":"version","version":"dev","schema_versions":{"report":3},"format":2,"schema_version":1}`)
+	got, v, err := findRpt(dir, current)
+	if err != nil {
+		t.Fatalf("findRpt rejected the per-kind advertisement: %v", err)
+	}
+	if got != current || v.SchemaVersions["report"] != 3 || v.Format != 2 {
+		t.Fatalf("findRpt returned %q, %+v; want %q with report 3 and format 2", got, v, current)
+	}
+}
 
 // harness runs the harness over the test plugins and chains in testdata.
 func harness(t *testing.T, args ...string) (string, int) {

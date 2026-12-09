@@ -24,7 +24,7 @@ rpt keeps a penetration test report as a plain folder of Markdown findings and p
 
 ## Install
 
-You need [rpt](https://github.com/astr4liteEx/rpt) **v0.2.0** (report kind schema 3, report format 2; the plugins declare the exact kinds they depend on). A newer rpt that changes a required kind hides these plugins until a release here supports it.
+You need a current [rpt](https://github.com/astr4liteEx/rpt) (report kind schema 3, report format 2; the plugins declare the exact kinds they depend on). A newer rpt that changes a required kind hides these plugins until a release here supports it.
 
 **From a release:** download `rpt-plugins_<version>_<os>_<arch>.tar.gz` (`linux` or `darwin`, `amd64` or `arm64`), check it against `SHA256SUMS`, and put the `rpt-*` programs on your `PATH`:
 
