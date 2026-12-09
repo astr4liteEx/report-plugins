@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -143,12 +144,12 @@ func (h *Harness) describe(p *Plugin, r *Result) bool {
 	r.check("describe/summary", strings.TrimSpace(d.Summary) != "", "no summary")
 	r.check("describe/usage", strings.HasPrefix(d.Usage, "rpt "+p.Command), "usage %q doesn't start with %q", d.Usage, "rpt "+p.Command)
 	r.check("describe/version", d.Version == h.Repo, "version %q, want the repo's %q", d.Version, h.Repo)
-	r.check("describe/requires", d.Requires != nil && d.Requires.Fits(h.Version.SchemaVersion, h.Version.Format),
-		"requires %s doesn't fit rpt %s (schema %d, format %d)", requiresString(d.Requires), h.Version.Version, h.Version.SchemaVersion, h.Version.Format)
-	r.check("describe/requires-closed", d.Requires != nil && d.Requires.SchemaVersion != nil && d.Requires.SchemaVersion.Max != 0 && d.Requires.Format != nil && d.Requires.Format.Max != 0,
-		"requires must close both ranges with a max: %s", requiresString(d.Requires))
+	r.check("describe/requires", d.Requires == nil || d.Requires.Fits(h.Version),
+		"requires %s doesn't fit rpt %s %s", requiresString(d.Requires), h.Version.Version, versionString(h.Version))
+	r.check("describe/requires-closed", requiresClosed(d.Requires),
+		"required ranges must close with a max: %s", requiresString(d.Requires))
 	for _, role := range d.Roles {
-		r.check("describe/roles", slices.Contains([]string{sdk.RoleChecker, sdk.RoleFilter, sdk.RoleWriter, sdk.RoleRenderer}, role), "unknown role %q", role)
+		r.check("describe/roles", slices.Contains([]string{sdk.RoleSource, sdk.RoleFilter, sdk.RoleConverter, sdk.RoleChecker, sdk.RoleSink, sdk.RoleRenderer}, role), "unknown role %q", role)
 	}
 	if d.Schemas != nil && len(d.Schemas.Config) > 0 {
 		_, err := settings.Compile(p.Command, d.Schemas.Config)
@@ -170,7 +171,41 @@ func requiresString(rq *sdk.Requires) string {
 	if rq == nil {
 		return "(none)"
 	}
-	return fmt.Sprintf("schema_version %s, format %s", rq.SchemaVersion.String(), rq.Format.String())
+	var parts []string
+	for _, kind := range slices.Sorted(maps.Keys(rq.SchemaVersions)) {
+		r := rq.SchemaVersions[kind]
+		parts = append(parts, fmt.Sprintf("%s %s", kind, r.String()))
+	}
+	if rq.Format != nil {
+		parts = append(parts, "format "+rq.Format.String())
+	}
+	if len(parts) == 0 {
+		return "(none)"
+	}
+	return strings.Join(parts, ", ")
+}
+
+func versionString(v sdk.VersionInfo) string {
+	var parts []string
+	for _, kind := range slices.Sorted(maps.Keys(v.SchemaVersions)) {
+		parts = append(parts, fmt.Sprintf("%s %d", kind, v.SchemaVersions[kind]))
+	}
+	return "(" + strings.Join(parts, ", ") + fmt.Sprintf("; format %d)", v.Format)
+}
+
+func requiresClosed(rq *sdk.Requires) bool {
+	if rq == nil {
+		return true
+	}
+	if len(rq.Extra) > 0 {
+		return false
+	}
+	for _, r := range rq.SchemaVersions {
+		if r.Max == 0 {
+			return false
+		}
+	}
+	return rq.Format == nil || rq.Format.Max != 0
 }
 
 // sameDescribe compares two --describe answers as JSON, ignoring version.
@@ -204,7 +239,7 @@ func (h *Harness) listed(p *Plugin, r *Result) {
 		if json.Unmarshal(l, &c) != nil || c.Name != p.Command {
 			continue
 		}
-		r.check("help/listed", c.Source == "plugin" && !c.Shadowed && !c.Incompatible,
+		r.check("help/listed", c.Source == sdk.SourceExtension && !c.Shadowed && !c.Incompatible,
 			"rpt help lists it with source %q, shadowed %v, incompatible %v", c.Source, c.Shadowed, c.Incompatible)
 		return
 	}
@@ -293,7 +328,7 @@ func (h *Harness) goldenRuns(p *Plugin, r *Result) {
 		}
 		after, _ := snapshot(report)
 		changes := before.Diff(after)
-		if !p.has(sdk.RoleWriter) {
+		if !p.has(sdk.RoleSink) {
 			r.check(name+"/report-unchanged", changes == "", "the report changed:\n%s", changes)
 		}
 		text := run.Output == "text"
@@ -316,7 +351,7 @@ func (h *Harness) goldenRuns(p *Plugin, r *Result) {
 			continue
 		}
 		r.check(name+"/golden", string(want) == got, "differs from %s:\n%s", path, lineDiffString(string(want), got))
-		if p.has(sdk.RoleWriter) {
+		if p.has(sdk.RoleSink) {
 			h.validAfterWrite(r, name, report)
 		}
 	}
@@ -738,7 +773,7 @@ func (h *Harness) recordsIn(p *Plugin, r *Result) {
 		return
 	}
 	before, _ := snapshot(report)
-	stopper := p.has(sdk.RoleWriter) || p.has(sdk.RoleRenderer)
+	stopper := p.has(sdk.RoleSink) || p.has(sdk.RoleRenderer)
 	if stopper {
 		planted := []byte(`{"kind":"problem","path":"-","rule":"conformance","level":"error","message":"planted by the harness","command":"conformance"}`)
 		e, err := h.run(p, report, append(append(slices.Clone(planted), '\n'), base...), args)

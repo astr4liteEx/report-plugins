@@ -102,7 +102,7 @@ func setup(root, rptPath string, update bool) (*Harness, func(), error) {
 		cleanup()
 		return nil, nil, err
 	}
-	schemas, err := loadSchemas()
+	schemas, err := loadSchemas(root)
 	if err != nil {
 		cleanup()
 		return nil, nil, err
@@ -125,12 +125,12 @@ func findRpt(root, flagPath string) (string, sdk.VersionInfo, error) {
 		p, _ = filepath.Abs(p)
 		out, err := exec.Command(p, "version", "--json").Output()
 		var v sdk.VersionInfo
-		if err == nil && json.Unmarshal(bytes.TrimSpace(out), &v) == nil && v.SchemaVersion == 3 && v.Format == 2 {
+		if err == nil && json.Unmarshal(bytes.TrimSpace(out), &v) == nil && v.SchemaVersions["report"] == 3 && v.Format == 2 {
 			return p, v, nil
 		}
 		tried = append(tried, p)
 	}
-	return "", sdk.VersionInfo{}, fmt.Errorf("no rpt with record schema 3 and format 2 (run scripts/check.sh, or pass -rpt); tried %v", tried)
+	return "", sdk.VersionInfo{}, fmt.Errorf("no rpt advertising report schema 3 and format 2 (run scripts/check.sh, or pass -rpt); tried %v", tried)
 }
 
 // build compiles each plugin with a conformance.yaml (only those named,

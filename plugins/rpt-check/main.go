@@ -241,7 +241,7 @@ func checkers(ctx context.Context) ([]string, error) {
 		if rec.Kind != "command" || json.Unmarshal(rec.Raw, &c) != nil {
 			continue
 		}
-		if c.Source == "plugin" && slices.Contains(c.Roles, sdk.RoleChecker) && !c.Shadowed && !c.Incompatible && c.Name != command {
+		if c.Source == sdk.SourceExtension && slices.Contains(c.Roles, sdk.RoleChecker) && !c.Shadowed && !c.Incompatible && c.Name != command {
 			names = append(names, c.Name)
 		}
 	}

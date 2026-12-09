@@ -112,18 +112,27 @@ func run(ctx context.Context, d sdk.Description, args []string, stdin io.Reader,
 	}
 
 	var reports []sdk.Report
-	for rec, err := range sdk.Records(stdin, sdk.StopAtError()) {
-		if errors.Is(err, sdk.ErrStopped) {
-			// The report is broken: pass the problem on, write nothing.
-			stdout.Write(append(rec.Raw, '\n'))
-			return problems.ExitProblems
-		}
+	refuse := false // an upstream error or a malformed line: render nothing
+	for rec, err := range sdk.Records(stdin) {
 		if le, ok := errors.AsType[*sdk.LineError](err); ok {
+			// Report every malformed line, not only the first, and keep reading.
 			out.Add(sdk.Problem{Path: "-", Line: le.Line, Rule: "input", Level: sdk.Error, Message: fmt.Sprintf("not a record: %v", le.Err)})
-			return out.Flush()
+			refuse = true
+			continue
 		}
 		if err != nil {
 			return out.Fail("reading stdin: %v", err)
+		}
+		if rec.Kind == sdk.KindProblem {
+			// A renderer passes upstream problems on, then acts on none of it.
+			if _, err := stdout.Write(append(rec.Raw, '\n')); err != nil {
+				return out.Fail("writing a problem: %v", err)
+			}
+			var p struct {
+				Level sdk.Level `json:"level"`
+			}
+			refuse = refuse || json.Unmarshal(rec.Raw, &p) == nil && p.Level == sdk.Error
+			continue
 		}
 		if rec.Kind != sdk.KindReport {
 			continue // assemble's warnings, and anything else, aren't rendered
@@ -133,6 +142,12 @@ func run(ctx context.Context, d sdk.Description, args []string, stdin io.Reader,
 			return out.Fail("a report record rpt-render-md can't read: %v", err)
 		}
 		reports = append(reports, r)
+	}
+	if refuse {
+		if code := out.Flush(); code != problems.ExitOK {
+			return code
+		}
+		return problems.ExitProblems
 	}
 	if len(reports) != 1 {
 		out.Notice("want one report record on stdin (rpt assemble | rpt render-md), got %d", len(reports))

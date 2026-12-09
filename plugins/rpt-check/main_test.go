@@ -16,7 +16,7 @@ import (
 func fake(t *testing.T, dir, name, req, body string) {
 	t.Helper()
 	if req == "" {
-		req = `{"schema_version":{"min":3,"max":3},"format":{"min":2,"max":2}}`
+		req = `{"schema_versions":{"problem":{"min":1,"max":1}},"format":{"min":2,"max":2}}`
 	}
 	script := "#!/bin/sh\nif [ \"$1\" = --describe ]; then\n  echo '{\"summary\":\"fake\",\"usage\":\"rpt " + name + "\",\"version\":\"1\",\"output\":\"records\",\"roles\":[\"checker\"],\"requires\":" + req + "}'\n  exit 0\nfi\n" + body + "\n"
 	if err := os.WriteFile(filepath.Join(dir, "rpt-"+name), []byte(script), 0o755); err != nil {
@@ -67,7 +67,7 @@ func TestFailuresDontStopOthers(t *testing.T) {
 		fake(t, dir, "broken", "", "echo 'rpt-broken: rumdl not found' >&2; exit 3")
 		fake(t, dir, "hangs", "", "sleep 30")
 		fake(t, dir, "noisy", "", "echo 'Loading...'; echo '"+rec("noisy", "warning")+"'; echo oops")
-		fake(t, dir, "future", `{"schema_version":{"min":9,"max":9}}`, "echo '"+rec("future", "error")+"'")
+		fake(t, dir, "future", `{"schema_versions":{"problem":{"min":9,"max":9}}}`, "echo '"+rec("future", "error")+"'")
 		fake(t, dir, "fine", "", "true")
 	}, "--timeout", "2s")
 	if code != 3 {

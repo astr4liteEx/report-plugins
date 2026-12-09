@@ -1,11 +1,11 @@
 exit: 0
 --- stdout
-{"kind":"problem","path":"findings/cleartext-credentials.md","rule":"redact/http-basic-auth","level":"warning","message":"sections.poc: would replace YWRt…(24 chars) with [REDACTED:http-basic-auth]","command":"redact"}
-{"kind":"problem","path":"findings/cleartext-credentials.md","rule":"redact/generic-credential-uri","level":"warning","message":"sections.poc: would replace (13 chars) with [REDACTED:generic-credential-uri]","command":"redact"}
-{"kind":"problem","path":"pages/P-001-executive-summary.md","rule":"redact/generic-api-key","level":"warning","message":"body: would replace q7Rz…(31 chars) with [REDACTED:generic-api-key]","command":"redact"}
-{"kind":"problem","path":"findings/evidence/F-006-capture.txt","line":3,"column":42,"rule":"redact/netntlm-hash","level":"warning","message":"would replace 1122…(98 chars) with [REDACTED:netntlm-hash]","command":"redact","end_column":139}
-{"kind":"problem","path":"findings/evidence/F-006-capture.txt","line":6,"column":19,"rule":"redact/ntlm-hash","level":"warning","message":"would replace aad3…(65 chars) with [REDACTED:ntlm-hash]","command":"redact","end_column":83}
-{"kind":"problem","path":"findings/evidence/F-006-capture.txt","line":9,"column":1,"rule":"redact/kerberos-hash","level":"warning","message":"would replace $krb…(114 chars) with [REDACTED:kerberos-hash]","command":"redact","end_column":114}
+{"kind":"problem","path":"findings/cleartext-credentials.md","rule":"redact/http-basic-auth","level":"warning","message":"sections.poc: would replace YWRt…(24 chars) with [REDACTED:http-basic-auth]","command":"redact","schema_version":1}
+{"kind":"problem","path":"findings/cleartext-credentials.md","rule":"redact/generic-credential-uri","level":"warning","message":"sections.poc: would replace (13 chars) with [REDACTED:generic-credential-uri]","command":"redact","schema_version":1}
+{"kind":"problem","path":"pages/P-001-executive-summary.md","rule":"redact/generic-api-key","level":"warning","message":"body: would replace q7Rz…(31 chars) with [REDACTED:generic-api-key]","command":"redact","schema_version":1}
+{"kind":"problem","path":"findings/evidence/F-006-capture.txt","line":3,"column":42,"rule":"redact/netntlm-hash","level":"warning","message":"would replace 1122…(98 chars) with [REDACTED:netntlm-hash]","command":"redact","end_column":139,"schema_version":1}
+{"kind":"problem","path":"findings/evidence/F-006-capture.txt","line":6,"column":19,"rule":"redact/ntlm-hash","level":"warning","message":"would replace aad3…(65 chars) with [REDACTED:ntlm-hash]","command":"redact","end_column":83,"schema_version":1}
+{"kind":"problem","path":"findings/evidence/F-006-capture.txt","line":9,"column":1,"rule":"redact/kerberos-hash","level":"warning","message":"would replace $krb…(114 chars) with [REDACTED:kerberos-hash]","command":"redact","end_column":114,"schema_version":1}
 --- stderr
 rpt-redact: findings/cleartext-credentials.md: warning: sections.poc: would replace YWRt…(24 chars) with [REDACTED:http-basic-auth] [redact/http-basic-auth]
 rpt-redact: findings/cleartext-credentials.md: warning: sections.poc: would replace (13 chars) with [REDACTED:generic-credential-uri] [redact/generic-credential-uri]

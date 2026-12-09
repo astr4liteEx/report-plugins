@@ -1,6 +1,6 @@
 exit: 0
 --- stdout
-{"kind":"finding","id":"F-002","title":"Weak TLS configuration","targets":[{"scope":"S-99"}],"severity":"info","path":"findings/tls-weak.md","rev":"30d986aefde29081","sections":{"description":"TLS 1.0 is still enabled.","poc":"`nmap --script ssl-enum-ciphers -p 443 10.0.0.5`","remediation":"Disable TLS 1.0 and 1.1."},"evidence":["evidence/F-002-01-raw-capture.png"],"assets":[{"ref":"evidence/F-002-01-raw-capture.png","path":"findings/evidence/F-002-01-raw-capture.png","file":"$REPORT/findings/evidence/F-002-01-raw-capture.png","source":"frontmatter","media_type":"image/png"}]}
+{"kind":"finding","schema_version":3,"id":"F-002","title":"Weak TLS configuration","targets":[{"scope":"S-99"}],"severity":"info","path":"findings/tls-weak.md","rev":"30d986aefde29081","sections":{"description":"TLS 1.0 is still enabled.","poc":"`nmap --script ssl-enum-ciphers -p 443 10.0.0.5`","remediation":"Disable TLS 1.0 and 1.1."},"evidence":["evidence/F-002-01-raw-capture.png"],"assets":[{"ref":"evidence/F-002-01-raw-capture.png","path":"findings/evidence/F-002-01-raw-capture.png","file":"$REPORT/findings/evidence/F-002-01-raw-capture.png","source":"frontmatter","media_type":"image/png"}]}
 --- stderr
 rpt-screenshot: added to F-002, not linked: evidence/F-002-01-raw-capture.png
 --- report

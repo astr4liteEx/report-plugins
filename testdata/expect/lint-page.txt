@@ -1,6 +1,6 @@
 exit: 0
 --- stdout
-{"kind":"problem","path":"pages/P-001-executive-summary.md","line":7,"column":50,"rule":"lint/MD009","level":"warning","message":"3 trailing spaces found","command":"lint","rev":"46fcae6d57061922"}
+{"kind":"problem","path":"pages/P-001-executive-summary.md","line":7,"column":50,"rule":"lint/MD009","level":"warning","message":"3 trailing spaces found","command":"lint","rev":"46fcae6d57061922","schema_version":1}
 --- stderr
 rpt-lint: pages/P-001-executive-summary.md:7:50: warning: 3 trailing spaces found [lint/MD009]
 --- report

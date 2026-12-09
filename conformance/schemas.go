@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"fmt"
 	"io/fs"
+	"os"
+	"path/filepath"
 	"strings"
 
 	rptschema "github.com/astr4liteEx/rpt/schema"
@@ -16,17 +18,10 @@ type Schemas struct {
 	byKind map[string]*jsonschema.Schema
 }
 
-func loadSchemas() (*Schemas, error) {
+func loadSchemas(root string) (*Schemas, error) {
 	c := jsonschema.NewCompiler()
 	ids := map[string]string{} // kind -> $id
-	err := fs.WalkDir(rptschema.Files, ".", func(path string, d fs.DirEntry, err error) error {
-		if err != nil || d.IsDir() {
-			return err
-		}
-		b, err := fs.ReadFile(rptschema.Files, path)
-		if err != nil {
-			return err
-		}
+	add := func(path string, b []byte) error {
 		doc, err := jsonschema.UnmarshalJSON(bytes.NewReader(b))
 		if err != nil {
 			return fmt.Errorf("%s: %w", path, err)
@@ -40,6 +35,33 @@ func loadSchemas() (*Schemas, error) {
 		}
 		ids[strings.TrimSuffix(path, ".schema.json")] = id
 		return nil
+	}
+	// The shared base-kind schemas live in chainkit; rpt keeps only its own.
+	for _, kind := range []string{"command", "problem", "version"} {
+		file := kind + ".schema.json"
+		var b []byte
+		var err error
+		for _, dir := range []string{"../chainkit/schema", "../../../../chainkit/schema"} {
+			if b, err = os.ReadFile(filepath.Join(root, dir, file)); err == nil {
+				break
+			}
+		}
+		if err != nil {
+			return nil, fmt.Errorf("shared %s: %w", file, err)
+		}
+		if err := add(file, b); err != nil {
+			return nil, err
+		}
+	}
+	err := fs.WalkDir(rptschema.Files, ".", func(path string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		b, err := fs.ReadFile(rptschema.Files, path)
+		if err != nil {
+			return err
+		}
+		return add(path, b)
 	})
 	if err != nil {
 		return nil, err

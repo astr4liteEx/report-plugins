@@ -1,11 +1,11 @@
 exit: 1
 --- stdout
-{"kind":"problem","path":"findings/cleartext-credentials.md","line":22,"column":22,"rule":"secrets/http-basic-auth","level":"error","message":"possible secret (http-basic-auth): YWRt…(24 chars)","command":"secrets","end_column":45,"rev":"e35aff7e54460052"}
-{"kind":"problem","path":"findings/cleartext-credentials.md","line":25,"column":39,"rule":"secrets/generic-credential-uri","level":"error","message":"possible secret (generic-credential-uri): (13 chars)","command":"secrets","end_column":51,"rev":"e35aff7e54460052"}
-{"kind":"problem","path":"findings/evidence/F-006-capture.txt","line":3,"column":42,"rule":"secrets/netntlm-hash","level":"error","message":"possible secret (netntlm-hash): 1122…(98 chars)","command":"secrets","end_column":139}
-{"kind":"problem","path":"findings/evidence/F-006-capture.txt","line":6,"column":19,"rule":"secrets/ntlm-hash","level":"error","message":"possible secret (ntlm-hash): aad3…(65 chars)","command":"secrets","end_column":83}
-{"kind":"problem","path":"findings/evidence/F-006-capture.txt","line":9,"column":1,"rule":"secrets/kerberos-hash","level":"error","message":"possible secret (kerberos-hash): $krb…(114 chars)","command":"secrets","end_column":114}
-{"kind":"problem","path":"findings/cleartext-credentials.md","line":25,"column":83,"rule":"secrets/inlineAllow","level":"warning","message":"an allow comment has no effect in rpt-secrets; accept a value with x-secrets.allow (rpt secrets --hash prints its hash)","command":"secrets","rev":"e35aff7e54460052"}
+{"kind":"problem","path":"findings/cleartext-credentials.md","line":22,"column":22,"rule":"secrets/http-basic-auth","level":"error","message":"possible secret (http-basic-auth): YWRt…(24 chars)","command":"secrets","end_column":45,"rev":"e35aff7e54460052","schema_version":1}
+{"kind":"problem","path":"findings/cleartext-credentials.md","line":25,"column":39,"rule":"secrets/generic-credential-uri","level":"error","message":"possible secret (generic-credential-uri): (13 chars)","command":"secrets","end_column":51,"rev":"e35aff7e54460052","schema_version":1}
+{"kind":"problem","path":"findings/evidence/F-006-capture.txt","line":3,"column":42,"rule":"secrets/netntlm-hash","level":"error","message":"possible secret (netntlm-hash): 1122…(98 chars)","command":"secrets","end_column":139,"schema_version":1}
+{"kind":"problem","path":"findings/evidence/F-006-capture.txt","line":6,"column":19,"rule":"secrets/ntlm-hash","level":"error","message":"possible secret (ntlm-hash): aad3…(65 chars)","command":"secrets","end_column":83,"schema_version":1}
+{"kind":"problem","path":"findings/evidence/F-006-capture.txt","line":9,"column":1,"rule":"secrets/kerberos-hash","level":"error","message":"possible secret (kerberos-hash): $krb…(114 chars)","command":"secrets","end_column":114,"schema_version":1}
+{"kind":"problem","path":"findings/cleartext-credentials.md","line":25,"column":83,"rule":"secrets/inlineAllow","level":"warning","message":"an allow comment has no effect in rpt-secrets; accept a value with x-secrets.allow (rpt secrets --hash prints its hash)","command":"secrets","rev":"e35aff7e54460052","schema_version":1}
 --- stderr
 rpt-secrets: 1 image not scanned (rpt-secrets reads text, not images)
 rpt-secrets: findings/cleartext-credentials.md:22:22: possible secret (http-basic-auth): YWRt…(24 chars) [secrets/http-basic-auth]

@@ -1,0 +1,10 @@
+go 1.27.0
+
+toolchain go1.27.4
+
+use (
+	.
+	../rpt-3.3
+	../rpt-3.3/sdk
+	../../../../chainkit
+)

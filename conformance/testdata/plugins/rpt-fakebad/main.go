@@ -19,7 +19,9 @@ func main() {
 			Usage:   "fakebad [<id>...]", // doesn't start "rpt fakebad"
 			Version: "v9.9.9",            // not the repo's version
 			Roles:   []string{"checker"},
-			// no requires, no schemas
+			// A requirement no host can meet, and a range without a max.
+			Requires: &sdk.Requires{SchemaVersions: map[string]sdk.Range{"finding": {Min: 4}}},
+			// no schemas
 		},
 		Run: run,
 	})

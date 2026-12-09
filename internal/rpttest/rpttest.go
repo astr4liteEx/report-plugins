@@ -37,10 +37,10 @@ func Rpt(t testing.TB) string {
 		}
 		out, err := exec.Command(path, "version", "--json").Output()
 		var v struct {
-			SchemaVersion int `json:"schema_version"`
-			Format        int `json:"format"`
+			SchemaVersions map[string]int `json:"schema_versions"`
+			Format         int            `json:"format"`
 		}
-		if err == nil && json.Unmarshal(bytes.TrimSpace(out), &v) == nil && v.SchemaVersion == 3 && v.Format == 2 {
+		if err == nil && json.Unmarshal(bytes.TrimSpace(out), &v) == nil && v.SchemaVersions["report"] == 3 && v.Format == 2 {
 			t.Setenv("RPT_BIN", path)
 			return path
 		}

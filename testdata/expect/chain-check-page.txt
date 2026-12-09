@@ -1,14 +1,14 @@
 exit: 0
 --- stdout
 ── step 1/4: rpt lint "$RPT_PAGE_ID"
-{"kind":"problem","path":"pages/P-001-executive-summary.md","line":7,"column":50,"rule":"lint/MD009","level":"warning","message":"3 trailing spaces found","command":"lint","rev":"46fcae6d57061922"}
+{"kind":"problem","path":"pages/P-001-executive-summary.md","line":7,"column":50,"rule":"lint/MD009","level":"warning","message":"3 trailing spaces found","command":"lint","rev":"46fcae6d57061922","schema_version":1}
 ── step 2/4: rpt spag "$RPT_PAGE_ID"
-{"kind":"problem","path":"pages/P-001-executive-summary.md","line":6,"column":54,"rule":"spag/SpellCheck","level":"warning","message":"Did you mean to spell `recieve` this way?","command":"spag","suggestions":["receive","relieve","recipe"],"end_column":60,"rev":"46fcae6d57061922"}
-{"kind":"problem","path":"pages/P-001-executive-summary.md","line":7,"column":38,"rule":"spag/VeryUnique","level":"warning","message":"`Unique` is absolute, so consider using `unique` alone or a more precise adjective such as `special`, `rare`, or `unusual`.","command":"spag","suggestions":["very special","very rare","very unusual","unique"],"end_column":48,"rev":"46fcae6d57061922"}
+{"kind":"problem","path":"pages/P-001-executive-summary.md","line":6,"column":54,"rule":"spag/SpellCheck","level":"warning","message":"Did you mean to spell `recieve` this way?","command":"spag","suggestions":["receive","relieve","recipe"],"end_column":60,"rev":"46fcae6d57061922","schema_version":1}
+{"kind":"problem","path":"pages/P-001-executive-summary.md","line":7,"column":38,"rule":"spag/VeryUnique","level":"warning","message":"`Unique` is absolute, so consider using `unique` alone or a more precise adjective such as `special`, `rare`, or `unusual`.","command":"spag","suggestions":["very special","very rare","very unusual","unique"],"end_column":48,"rev":"46fcae6d57061922","schema_version":1}
 ── step 3/4: rpt style "$RPT_PAGE_ID"
-{"kind":"problem","path":"pages/P-001-executive-summary.md","line":7,"column":38,"rule":"style/rpt.Absolutes","level":"warning","message":"'very unique' is absolute: drop the qualifier.","command":"style","end_column":48,"rev":"46fcae6d57061922"}
+{"kind":"problem","path":"pages/P-001-executive-summary.md","line":7,"column":38,"rule":"style/rpt.Absolutes","level":"warning","message":"'very unique' is absolute: drop the qualifier.","command":"style","end_column":48,"rev":"46fcae6d57061922","schema_version":1}
 ── step 4/4: rpt secrets "$RPT_PAGE_ID"
-{"kind":"problem","path":"pages/P-001-executive-summary.md","line":10,"column":13,"rule":"secrets/generic-api-key","level":"error","message":"possible secret (generic-api-key): q7Rz…(31 chars)","command":"secrets","end_column":43,"rev":"46fcae6d57061922"}
+{"kind":"problem","path":"pages/P-001-executive-summary.md","line":10,"column":13,"rule":"secrets/generic-api-key","level":"error","message":"possible secret (generic-api-key): q7Rz…(31 chars)","command":"secrets","end_column":43,"rev":"46fcae6d57061922","schema_version":1}
 --- stderr
 rpt-lint: pages/P-001-executive-summary.md:7:50: warning: 3 trailing spaces found [lint/MD009]
 rpt-spag: pages/P-001-executive-summary.md:6:54: warning: Did you mean to spell `recieve` this way? [spag/SpellCheck]

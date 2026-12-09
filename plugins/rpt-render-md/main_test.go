@@ -84,18 +84,39 @@ func TestRefusals(t *testing.T) {
 	}
 }
 
-// An error problem on stdin: passed on, nothing written, exit 1.
+// An error problem on stdin: each upstream problem is passed on, nothing is
+// written, and the exit code is 1.
 func TestStopsAtError(t *testing.T) {
 	in := assemble(t, nil)
 	planted := `{"kind":"problem","path":"x","rule":"r","level":"error","message":"m","command":"validate"}`
 	out := filepath.Join(t.TempDir(), "out")
 	var o, e bytes.Buffer
 	code := run(context.Background(), description(), []string{"--out", out}, strings.NewReader(planted+"\n"+string(in)), &o, &e)
-	if code != 1 || o.String() != planted+"\n" {
+	if code != 1 || !strings.HasPrefix(o.String(), planted+"\n") || strings.Count(o.String(), `"kind":"problem"`) < 2 {
 		t.Errorf("exit %d %q", code, o.String())
 	}
 	if _, err := os.Stat(out); err == nil {
 		t.Error("wrote --out despite the error")
+	}
+}
+
+// Every malformed line is reported, not only the first, and nothing is
+// rendered.
+func TestReportsEveryMalformedLine(t *testing.T) {
+	rpttest.Report(t)
+	out := filepath.Join(t.TempDir(), "out")
+	var o, e bytes.Buffer
+	code := run(context.Background(), description(), []string{"--out", out}, strings.NewReader("not json\n{}\nworse\n"), &o, &e)
+	if code != 1 {
+		t.Errorf("exit %d, want 1", code)
+	}
+	for _, line := range []string{`"line":1`, `"line":3`} {
+		if !strings.Contains(o.String(), line) {
+			t.Errorf("no %s in %q", line, o.String())
+		}
+	}
+	if _, err := os.Stat(out); err == nil {
+		t.Error("wrote --out despite malformed input")
 	}
 }
 
