@@ -1,34 +1,24 @@
 #!/usr/bin/env bash
-# install.sh builds the plugins from the working tree and installs them to a
-# local bin directory: $1 if given, else $PREFIX/bin, else ~/.local/bin.
-# Name plugins after the directory to install only those:
+# Build and install with chainkit's shared implementation. Keep the old form:
 #
-#   scripts/install.sh                      every plugin, to ~/.local/bin
+#   scripts/install.sh                      every plugin, to the default bin
 #   scripts/install.sh ~/bin lint spag      rpt-lint and rpt-spag, to ~/bin
 #
-# Then run `rpt plugins-setup` to fetch the backends and install the
-# rpt-tui chains.
+# A plugin named with or without its rpt- prefix is accepted.
 set -euo pipefail
-cd "$(dirname "$0")/.."
-
-bindir=${1:-${PREFIX:-$HOME/.local}/bin}
-[ $# -gt 0 ] && shift
-if [ $# -gt 0 ]; then
-	plugins=$(printf 'rpt-%s\n' "$@")
-else
-	plugins=$(cd plugins && ls -d rpt-*/ | tr -d /)
+root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)
+chainkit=${CHAINKIT_DIR:-"$root/../chainkit"}
+args=()
+if (($#)) && [[ $1 == --bin-dir ]]; then
+	[ $# -ge 2 ] || { echo "install.sh: --bin-dir needs a directory" >&2; exit 2; }
+	args+=(--bin-dir "$2")
+	shift 2
+elif (($#)) && [[ $1 != -* ]]; then
+	args+=(--bin-dir "$1")
+	shift
 fi
-
-mkdir -p "$bindir"
-for p in $plugins; do
-	if [ ! -d "plugins/$p" ]; then
-		echo "install.sh: no plugin plugins/$p" >&2
-		exit 2
-	fi
-	CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o "$bindir/$p" "./plugins/$p"
-	echo "installed $p to $bindir/$p"
+for plugin in "$@"; do
+	[[ $plugin == rpt-* ]] || plugin=rpt-$plugin
+	args+=("$plugin")
 done
-case ":$PATH:" in
-*":$bindir:"*) ;;
-*) echo "note: $bindir is not on your PATH" >&2 ;;
-esac
+exec "$chainkit/scripts/install.sh" --root "$root" "${args[@]}"
