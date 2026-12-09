@@ -6,12 +6,13 @@ cd "$root"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-plugins=$(cd plugins && ls -d rpt-*/ | tr -d /)
+plugins=$(find plugins -mindepth 1 -maxdepth 1 -type d -name 'rpt-*' -printf '%f\n' | sort)
 (
 	# shellcheck source=/dev/null
 	source .chainkit/package.sh
 	# The explicit build list must name every plugin directory and no other.
 	listed=()
+	# shellcheck disable=SC2154 # assigned by the sourced package definition
 	for item in "${package_builds[@]}"; do listed+=("${item%%=*}"); done
 	if [ "$(printf '%s\n' "${listed[@]}" | sort)" != "$(printf '%s\n' "$plugins" | sort)" ]; then
 		echo "package_builds does not match plugins/" >&2
@@ -31,7 +32,7 @@ scripts/release.sh --snapshot --output "$tmp/two"
 for name in SHA256SUMS rpt-plugins_snapshot_linux_amd64.tar.gz rpt-plugins_snapshot_linux_arm64.tar.gz; do
 	cmp "$tmp/one/$name" "$tmp/two/$name"
 done
-if (cd "$tmp/one" && ls -1 | grep -Eq 'darwin|windows|zip$'); then
+if find "$tmp/one" -maxdepth 1 -type f -printf '%f\n' | grep -Eq 'darwin|windows|zip$'; then
 	echo "non-Linux archive was built" >&2
 	exit 1
 fi
