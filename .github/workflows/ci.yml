@@ -1,17 +1,13 @@
-# Runs every check on each push and pull request. All the steps live in
-# scripts/check.sh, so running that script locally is running CI.
+# Runs scripts/check.sh through chainkit's shared workflow.
 name: ci
 on:
   push:
   pull_request:
 jobs:
   check:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: go.mod
-      - run: scripts/check.sh
-        env:
-          CI: "true"
+    uses: astr4liteEx/chainkit/.github/workflows/reusable-ci.yml@rebuild
+    with:
+      chainkit-repository: astr4liteEx/chainkit
+      chainkit-ref: rebuild
+    secrets:
+      chainkit-read-token: ${{ secrets.CHAINKIT_READ_TOKEN }}

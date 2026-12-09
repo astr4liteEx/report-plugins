@@ -1,5 +1,5 @@
-# Publishes a GitHub release for each v* tag. scripts/release.sh builds the
-# archives and SHA256SUMS; the release notes are the tag annotation's body.
+# Archives and release publication are implemented by chainkit; the tag body
+# is still the release notes and chainkit checks the pinned version.
 name: release
 on:
   push:
@@ -8,21 +8,10 @@ permissions:
   contents: write
 jobs:
   release:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      # checkout turns the pushed tag into a lightweight one; fetch the
-      # annotated tag so its message can become the release notes.
-      - run: git fetch --force origin "+${GITHUB_REF}:${GITHUB_REF}"
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: go.mod
-      - run: scripts/release.sh
-      # The notes are the tag's body; --notes-from-tag would add its subject
-      # line, which repeats the release title.
-      - run: |
-          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag \
-            --title "rpt-plugins $GITHUB_REF_NAME" \
-            --notes "$(git tag -l --format='%(contents:body)' "$GITHUB_REF_NAME")"
-        env:
-          GH_TOKEN: ${{ github.token }}
+    uses: astr4liteEx/chainkit/.github/workflows/reusable-release.yml@rebuild
+    with:
+      release-name: rpt-plugins
+      chainkit-repository: astr4liteEx/chainkit
+      chainkit-ref: rebuild
+    secrets:
+      chainkit-read-token: ${{ secrets.CHAINKIT_READ_TOKEN }}

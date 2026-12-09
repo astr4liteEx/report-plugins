@@ -44,7 +44,7 @@ A report keeps a plugin's settings in `rpt.yaml` under `x-<command>`; the user l
 
 - Write plugins in Go with rpt's `sdk` module and `sdk.Main`, which answers `--describe`, `--help` and completion. Use the shared packages in `internal/` (`rptcli`, `problems`, `settings`, `checker`) rather than repeating them.
 - Each plugin's `--describe` is `plugins/rpt-<command>/describe.json`, embedded, with `version` filled from the `versions` file. It declares `roles` and per-kind `requires.schema_versions` (for example `{"finding": {"min": 3, "max": 3}}`) plus `requires.format`; the closed maxima are on purpose. It depends only on the binary, since rpt caches it.
-- Build for linux and darwin, amd64 and arm64.
+- Build for Linux, amd64 and arm64.
 - Each plugin lives in `plugins/rpt-<command>/` with its code, tests and a README: what it does, its backend and why, install, usage, settings, problems, exit codes and limits.
 - The whole repo is one version: a change to any plugin, chain or pin bumps it in `versions`.
 

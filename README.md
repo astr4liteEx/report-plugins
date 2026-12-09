@@ -6,7 +6,7 @@
 
 [![CI](https://github.com/astr4liteEx/rpt-plugins/actions/workflows/ci.yml/badge.svg)](https://github.com/astr4liteEx/rpt-plugins/actions/workflows/ci.yml)
 ![Go 1.27](https://img.shields.io/badge/go-1.27-00ADD8?logo=go&logoColor=white)
-![Linux | macOS](https://img.shields.io/badge/platform-linux%20%7C%20macos-lightgrey)
+![Linux](https://img.shields.io/badge/platform-linux-lightgrey)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 
 [Overview](#overview) • [Install](#install) • [Quick start](#quick-start) • [Plugins](#plugins) • [rpt-tui chains](#rpt-tui-chains) • [Settings](#settings) • [Development](#development)
@@ -26,7 +26,7 @@ rpt keeps a penetration test report as a plain folder of Markdown findings and p
 
 You need a current [rpt](https://github.com/astr4liteEx/rpt) (report kind schema 3, report format 2; the plugins declare the exact kinds they depend on). A newer rpt that changes a required kind hides these plugins until a release here supports it.
 
-**From a release:** download `rpt-plugins_<version>_<os>_<arch>.tar.gz` (`linux` or `darwin`, `amd64` or `arm64`), check it against `SHA256SUMS`, and put the `rpt-*` programs on your `PATH`:
+**From a release:** download `rpt-plugins_<version>_linux_<arch>.tar.gz` (`amd64` or `arm64`), check it against `SHA256SUMS`, and put the `rpt-*` programs on your `PATH`:
 
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS
@@ -62,7 +62,7 @@ rpt plugins-setup
 This downloads rumdl, harper-cli, Vale and betterleaks at their pinned versions into `~/.local/share/themis/backends/`, checking each sha256, and writes the rpt-tui chains to `~/.config/rpt-tui/chains.d/rpt-plugins.yaml`. The plugins look for a backend in `$THEMIS_BACKENDS`, then that folder, then `PATH`. A checker whose backend is missing exits 3 and says to run this command.
 
 > [!IMPORTANT]
-> The plugins are developed and tested on Linux. The macOS builds are provided but not tested. Windows isn't supported.
+> The plugins are developed and tested on Linux, and releases are Linux only.
 
 ## Quick start
 

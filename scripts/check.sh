@@ -45,3 +45,6 @@ go test ./...
 
 echo "== conformance"
 go run ./conformance "$@"
+
+echo "== packaging"
+scripts/test-packaging.sh
