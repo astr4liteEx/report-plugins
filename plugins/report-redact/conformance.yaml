@@ -1,0 +1,21 @@
+# report-redact on the fixture's assembled report: F-006's Basic credentials
+# and database password, the page's API key, and the NTLM, NetNTLMv2 and
+# Kerberos hashes in F-006's text evidence, copied masked into $OUT. Its
+# image passes through (or is dropped). --hosts renames the scope's hosts
+# and the IPs in its range; the terms file holds the client's name.
+backends: [betterleaks]
+runs:
+  - name: redact
+    args: [--out, $OUT]
+    stdin: assemble
+  - name: redact-hosts-terms
+    args: [--out, $OUT, --hosts, --terms, $TESTDATA/redact-terms.txt]
+    stdin: assemble
+  - name: redact-drop-images
+    args: [--out, $OUT, --drop-images]
+    stdin: assemble
+  - name: redact-dry-run
+    args: [--dry-run]
+    stdin: assemble
+bad_setting:
+  hosts: maybe

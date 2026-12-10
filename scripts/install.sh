@@ -2,9 +2,9 @@
 # Build and install with chainkit's shared implementation. Keep the old form:
 #
 #   scripts/install.sh                      every plugin, to the default bin
-#   scripts/install.sh ~/bin lint spag      rpt-lint and rpt-spag, to ~/bin
+#   scripts/install.sh ~/bin lint spag      report-lint and report-spag, to ~/bin
 #
-# A plugin named with or without its rpt- prefix is accepted.
+# A plugin named with or without its report- prefix is accepted.
 set -euo pipefail
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)
 chainkit=${CHAINKIT_DIR:-"$root/../chainkit"}
@@ -18,7 +18,7 @@ elif (($#)) && [[ $1 != -* ]]; then
 	shift
 fi
 for plugin in "$@"; do
-	[[ $plugin == rpt-* ]] || plugin=rpt-$plugin
+	[[ $plugin == report-* ]] || plugin=report-$plugin
 	args+=("$plugin")
 done
 exec "$chainkit/scripts/install.sh" --root "$root" "${args[@]}"

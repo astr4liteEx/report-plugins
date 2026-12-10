@@ -1,11 +1,11 @@
 charm.land/lipgloss/v2 v2.0.1 h1:6Xzrn49+Py1Um5q/wZG1gWgER2+7dUyZ9XMEufqPSys=
 charm.land/lipgloss/v2 v2.0.1/go.mod h1:KjPle2Qd3YmvP1KL5OMHiHysGcNwq6u83MUjYkFvEkM=
-github.com/astr4liteEx/rpt v0.2.0 h1:oVma0jvXg4/Zm7jKngxqUFAqrDJT0N80Vsne9y/M3oU=
-github.com/astr4liteEx/rpt v0.2.0/go.mod h1:qijkQrTggkdTI+ZrgJ+IpqEGbxsiiWSJIYckCUMHJl0=
-github.com/astr4liteEx/rpt/sdk v0.2.0 h1:Y+XNAFLEB67Z6YHxST9UNXxZ1VgNTVROtH7wbSMnKUI=
-github.com/astr4liteEx/rpt/sdk v0.2.0/go.mod h1:5TPH/sQogj20Yz+J0IW+tM+NHIsL6fJpETze+QWa0gY=
-github.com/astr4liteEx/themis v0.1.0 h1:jDHXIkpdb/Yph4AS6FHnG+Di1CifS7BxqsM99vuhtVM=
-github.com/astr4liteEx/themis v0.1.0/go.mod h1:IwrdbKPeRgNwUOsdJ31b3+SCI3WCZZ2UvEaBzp0J/b8=
+github.com/astr4liteEx/report v0.2.0 h1:oVma0jvXg4/Zm7jKngxqUFAqrDJT0N80Vsne9y/M3oU=
+github.com/astr4liteEx/report v0.2.0/go.mod h1:qijkQrTggkdTI+ZrgJ+IpqEGbxsiiWSJIYckCUMHJl0=
+github.com/astr4liteEx/report/sdk v0.2.0 h1:Y+XNAFLEB67Z6YHxST9UNXxZ1VgNTVROtH7wbSMnKUI=
+github.com/astr4liteEx/report/sdk v0.2.0/go.mod h1:5TPH/sQogj20Yz+J0IW+tM+NHIsL6fJpETze+QWa0gY=
+github.com/astr4liteEx/prosecheck v0.1.0 h1:jDHXIkpdb/Yph4AS6FHnG+Di1CifS7BxqsM99vuhtVM=
+github.com/astr4liteEx/prosecheck v0.1.0/go.mod h1:IwrdbKPeRgNwUOsdJ31b3+SCI3WCZZ2UvEaBzp0J/b8=
 github.com/charmbracelet/colorprofile v0.4.2 h1:BdSNuMjRbotnxHSfxy+PCSa4xAmz7szw70ktAtWRYrY=
 github.com/charmbracelet/colorprofile v0.4.2/go.mod h1:0rTi81QpwDElInthtrQ6Ni7cG0sDtwAd4C4le060fT8=
 github.com/charmbracelet/ultraviolet v0.0.0-20260205113103-524a6607adb8 h1:eyFRbAmexyt43hVfeyBofiGSEmJ7krjLOYt/9CF5NKA=

@@ -13,9 +13,9 @@ import (
 	"go.yaml.in/yaml/v3"
 )
 
-// Names rpt-tui v0.2.0 keeps for itself (docs/config.md): its built-in
+// Names report-tui v0.2.0 keeps for itself (docs/config.md): its built-in
 // chains and its palette actions. A shipped chain with one of these names
-// would replace or shadow them. Update with the rpt-tui version.
+// would replace or shadow them. Update with the report-tui version.
 var rptTUIReserved = []string{
 	// built-in chains
 	"edit", "new-finding", "set-severity", "remove-finding", "new-page", "remove-page",
@@ -24,7 +24,7 @@ var rptTUIReserved = []string{
 	"check", "validate", "theme", "reload-config", "clear-history", "export-transcript", "fix-keys", "plugin-settings",
 }
 
-// The keys rpt-tui v0.2.0 reads in a chain and a parameter.
+// The keys report-tui v0.2.0 reads in a chain and a parameter.
 var (
 	chainKeys = []string{"description", "key", "params", "needs", "ephemeral", "display", "takeover", "notify", "steps"}
 	paramKeys = []string{"kind", "glob", "options", "default", "optional", "remember"}
@@ -32,12 +32,12 @@ var (
 	kinds     = []string{"text", "file", "scope", "choice", "flag"}
 	nameRE    = regexp.MustCompile(`^[a-z0-9-]+$`)
 	paramRE   = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
-	// rptCallRE finds the commands a step calls: rpt <command>.
-	rptCallRE = regexp.MustCompile(`(?:^|[\s|;&(])rpt\s+([a-z][a-z0-9-]*)`)
+	// rptCallRE finds the commands a step calls: report <command>.
+	rptCallRE = regexp.MustCompile(`(?:^|[\s|;&(])report\s+([a-z][a-z0-9-]*)`)
 )
 
 // ChainRun is one test of a chain in chains/conformance.yaml: the variables
-// rpt-tui would set (selection and parameters) and the exit expected.
+// report-tui would set (selection and parameters) and the exit expected.
 type ChainRun struct {
 	// Name tells a chain's runs apart; the golden file is
 	// testdata/expect/chain-<chain>[-<name>].txt.
@@ -66,11 +66,11 @@ func (c *ChainRuns) UnmarshalYAML(n *yaml.Node) error {
 	return nil
 }
 
-// checkChains checks chains/rpt-plugins.yaml against what rpt-tui reads,
-// then runs each chain's steps as rpt-tui would, in a fixture copy.
+// checkChains checks chains/report-plugins.yaml against what report-tui reads,
+// then runs each chain's steps as report-tui would, in a fixture copy.
 func (h *Harness) checkChains() *Result {
 	r := &Result{Plugin: "chains"}
-	path := filepath.Join(h.Chains, "rpt-plugins.yaml")
+	path := filepath.Join(h.Chains, "report-plugins.yaml")
 	b, err := os.ReadFile(path)
 	if os.IsNotExist(err) {
 		r.skip("chains", "no "+path+" yet")
@@ -101,7 +101,7 @@ func (h *Harness) checkChains() *Result {
 		at := "chains/" + name
 		r.check(at+"/name", nameRE.MatchString(name), "a name is lowercase letters, digits and hyphens")
 		r.check(at+"/name-free", !slices.Contains(taken, name) && !slices.Contains(rptTUIReserved, name),
-			"%s is an rpt command or plugin, or an rpt-tui built-in chain or action", name)
+			"%s is an report command or plugin, or an report-tui built-in chain or action", name)
 		var c map[string]any
 		if err := node.Decode(&c); !r.check(at+"/map", err == nil, "%v", err) {
 			continue
@@ -131,7 +131,7 @@ func (h *Harness) checkChains() *Result {
 		// A missing plugin would pass a step with allow_failure unnoticed.
 		for _, s := range steps {
 			for _, m := range rptCallRE.FindAllStringSubmatch(s.Run, -1) {
-				r.check(at+"/commands", slices.Contains(taken, m[1]), "rpt %s isn't a command or installed plugin", m[1])
+				r.check(at+"/commands", slices.Contains(taken, m[1]), "report %s isn't a command or installed plugin", m[1])
 			}
 		}
 		chains = append(chains, chain{name, steps})
@@ -193,15 +193,15 @@ func parseSteps(v any) ([]step, error) {
 	return out, nil
 }
 
-// commandNames are every command rpt help knows, built-in or plugin.
+// commandNames are every command report help knows, built-in or plugin.
 func (h *Harness) commandNames(r *Result) []string {
 	report, err := h.Box.NewReport()
 	if err != nil {
 		return nil
 	}
-	e, err := h.rpt(report, "help", "--all", "--json")
+	e, err := h.report(report, "help", "--all", "--json")
 	if err != nil || e.Code != 0 {
-		r.fail("chains/rpt-help", "rpt help --all --json: exit %d", e.Code)
+		r.fail("chains/report-help", "report help --all --json: exit %d", e.Code)
 		return nil
 	}
 	var names []string
@@ -214,7 +214,7 @@ func (h *Harness) commandNames(r *Result) []string {
 	return names
 }
 
-// runChain runs the steps as rpt-tui does: bash -o pipefail -c, one after
+// runChain runs the steps as report-tui does: bash -o pipefail -c, one after
 // another in the report folder, stopping at the first failure unless the
 // step allows it.
 func (h *Harness) runChain(r *Result, name string, steps []step, run ChainRun) {
@@ -230,7 +230,7 @@ func (h *Harness) runChain(r *Result, name string, steps []step, run ChainRun) {
 	}
 	home, _ := h.Box.NewHome()
 	tmp, _ := os.MkdirTemp(h.Box.Dir, "run-tmp-")
-	env := h.Box.Env(home, false, "RPT_REPORT_DIR="+report, "RUN_TMP="+tmp)
+	env := h.Box.Env(home, false, "REPORT_REPORT_DIR="+report, "RUN_TMP="+tmp)
 	for k, v := range run.Env {
 		env = append(env, k+"="+strings.NewReplacer("$REPORT", report, "$RUN_TMP", tmp, "$TESTDATA", filepath.Join(h.Root, "testdata")).Replace(v))
 	}

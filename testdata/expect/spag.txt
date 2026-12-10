@@ -10,14 +10,14 @@ exit: 0
 {"kind":"problem","path":"pages/P-001-executive-summary.md","line":6,"column":54,"rule":"spag/SpellCheck","level":"warning","message":"Did you mean to spell `recieve` this way?","command":"spag","suggestions":["receive","relieve","recipe"],"end_column":60,"rev":"46fcae6d57061922","schema_version":1}
 {"kind":"problem","path":"pages/P-001-executive-summary.md","line":7,"column":38,"rule":"spag/VeryUnique","level":"warning","message":"`Unique` is absolute, so consider using `unique` alone or a more precise adjective such as `special`, `rare`, or `unusual`.","command":"spag","suggestions":["very special","very rare","very unusual","unique"],"end_column":48,"rev":"46fcae6d57061922","schema_version":1}
 --- stderr
-rpt-spag: findings/github-token.md:11:32: warning: The canonical dictionary spelling is `GitHub`. [spag/OrthographicConsistency]
-rpt-spag: findings/github-token.md:12:1: warning: The canonical dictionary spelling is `JavaScript`. [spag/OrthographicConsistency]
-rpt-spag: findings/github-token.md:23:3: warning: The canonical dictionary spelling is `GitHub`. [spag/OrthographicConsistency]
-rpt-spag: findings/github-token.md:3:8: warning: The canonical dictionary spelling is `GitHub`. [spag/OrthographicConsistency]
-rpt-spag: findings/weak-password.md:21:17: warning: Did you mean to spell `screan` this way? [spag/SpellCheck]
-rpt-spag: findings/weak-password.md:21:3: warning: Did you mean to spell `pasword` this way? [spag/SpellCheck]
-rpt-spag: findings/weak-password.md:3:13: warning: Did you mean to spell `pasword` this way? [spag/SpellCheck]
-rpt-spag: pages/P-001-executive-summary.md:6:54: warning: Did you mean to spell `recieve` this way? [spag/SpellCheck]
-rpt-spag: pages/P-001-executive-summary.md:7:38: warning: `Unique` is absolute, so consider using `unique` alone or a more precise adjective such as `special`, `rare`, or `unusual`. [spag/VeryUnique]
+report-spag: findings/github-token.md:11:32: warning: The canonical dictionary spelling is `GitHub`. [spag/OrthographicConsistency]
+report-spag: findings/github-token.md:12:1: warning: The canonical dictionary spelling is `JavaScript`. [spag/OrthographicConsistency]
+report-spag: findings/github-token.md:23:3: warning: The canonical dictionary spelling is `GitHub`. [spag/OrthographicConsistency]
+report-spag: findings/github-token.md:3:8: warning: The canonical dictionary spelling is `GitHub`. [spag/OrthographicConsistency]
+report-spag: findings/weak-password.md:21:17: warning: Did you mean to spell `screan` this way? [spag/SpellCheck]
+report-spag: findings/weak-password.md:21:3: warning: Did you mean to spell `pasword` this way? [spag/SpellCheck]
+report-spag: findings/weak-password.md:3:13: warning: Did you mean to spell `pasword` this way? [spag/SpellCheck]
+report-spag: pages/P-001-executive-summary.md:6:54: warning: Did you mean to spell `recieve` this way? [spag/SpellCheck]
+report-spag: pages/P-001-executive-summary.md:7:38: warning: `Unique` is absolute, so consider using `unique` alone or a more precise adjective such as `special`, `rare`, or `unusual`. [spag/VeryUnique]
 --- report
 --- out

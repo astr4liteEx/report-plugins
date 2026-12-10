@@ -1,10 +1,10 @@
 # Test data
 
-`report/` is the fixture every plugin's conformance run uses: rpt v0.2.0's own fixture (`testdata/fixture` in rpt) plus one page. Refresh it from rpt whenever the `rpt` pin in `versions` moves, keeping what is listed below.
+`report/` is the fixture every plugin's conformance run uses: report v0.2.0's own fixture (`testdata/fixture` in report) plus one page. Refresh it from report whenever the `report` pin in `versions` moves, keeping what is listed below.
 
 Planted problems, which the golden files in `expect/` record:
 
-- `findings/tls-weak.md`: targets `S-99`, which isn't in `scope.csv` (rpt validate, from rpt's fixture).
+- `findings/tls-weak.md`: targets `S-99`, which isn't in `scope.csv` (report validate, from report's fixture).
 - `pages/P-001-executive-summary.md`:
   - the typo "recieve" (spag);
   - "very unique" (style);
@@ -32,10 +32,10 @@ Planted problems, which the golden files in `expect/` record:
   code, and a `gitleaks:allow` comment (which must hide nothing). Its text
   evidence `evidence/F-006-capture.txt` (CRLF) holds a NetNTLMv2 response,
   an NTLM hash and a Kerberoast hash. Its "screenshot" is a text placeholder
-  named `.png`, which rpt calls an image, so it isn't scanned. Every value
+  named `.png`, which report calls an image, so it isn't scanned. Every value
   is made up. Provider tokens (GitHub, AWS and the like) are kept out of the
   fixture so GitHub's push protection doesn't block it;
-  themis' `secrets/secrets_test.go` builds those at run time.
+  prosecheck' `secrets/secrets_test.go` builds those at run time.
 
 Add one finding per checker when a plugin needs more than this, and list it here.
 

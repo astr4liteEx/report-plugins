@@ -1,10 +1,10 @@
 exit: 0
 --- stdout
-── step 1/2: rpt validate
-── step 2/2: export OUT="${OUT/#\~/$HOME}"; rpt assemble | rpt redact --out "$RUN_TMP/redacted" ${TERMS:+--terms "$TERMS"} $([ "$HOSTS" = yes ] && echo --hosts) | eval "$RENDER"
+── step 1/2: report validate
+── step 2/2: export OUT="${OUT/#\~/$HOME}"; report assemble | report redact --out "$RUN_TMP/redacted" ${TERMS:+--terms "$TERMS"} $([ "$HOSTS" = yes ] && echo --hosts) | eval "$RENDER"
 --- stderr
-rpt-redact: masked 6 secrets (3 in evidence); 4 files not checked, passed on (images and other files rpt-redact can't read); masked evidence in $RUN_TMP/redacted
-rpt-render-md: wrote $RUN_TMP/out/report.md: 6 findings, 1 page, 5 evidence files
+report-redact: masked 6 secrets (3 in evidence); 4 files not checked, passed on (images and other files report-redact can't read); masked evidence in $RUN_TMP/redacted
+report-render-md: wrote $RUN_TMP/out/report.md: 6 findings, 1 page, 5 evidence files
 --- report
 --- out
 + out/evidence/F-003-login.png

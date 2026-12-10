@@ -11,23 +11,23 @@ import (
 	"strings"
 	"time"
 
-	"github.com/astr4liteEx/rpt/sdk"
+	"github.com/astr4liteEx/report/sdk"
 
-	"github.com/astr4liteEx/rpt-plugins/internal/problems"
-	"github.com/astr4liteEx/rpt-plugins/internal/settings"
+	"github.com/astr4liteEx/report-plugins/internal/problems"
+	"github.com/astr4liteEx/report-plugins/internal/settings"
 )
 
 // Plugin is one plugin under test.
 type Plugin struct {
-	Command string // as in rpt <command>
-	Dir     string // plugins/rpt-<command>
+	Command string // as in report <command>
+	Dir     string // plugins/report-<command>
 	Spec    Spec
 	Desc    sdk.Description
 	raw     []byte // its --describe line
 }
 
 func (p *Plugin) has(role string) bool { return slices.Contains(p.Desc.Roles, role) }
-func (p *Plugin) exe() string          { return "rpt-" + p.Command }
+func (p *Plugin) exe() string          { return "report-" + p.Command }
 
 // Result collects one plugin's checks.
 type Result struct {
@@ -60,7 +60,7 @@ type Harness struct {
 	Root    string // the repo
 	Box     *Sandbox
 	Schemas *Schemas
-	Version sdk.VersionInfo // the pinned rpt's
+	Version sdk.VersionInfo // the pinned report's
 	Repo    string          // this repo's version
 	Update  bool            // rewrite golden files instead of comparing
 	Expect  string          // where golden files live (testdata/expect)
@@ -84,13 +84,13 @@ func (h *Harness) run(p *Plugin, report string, stdin []byte, args []string, ext
 	return h.Box.Run(c)
 }
 
-// rpt runs the pinned rpt in report, with the plugins on PATH.
-func (h *Harness) rpt(report string, args ...string) (Exec, error) {
+// report runs the pinned report in report, with the plugins on PATH.
+func (h *Harness) report(report string, args ...string) (Exec, error) {
 	home, err := h.Box.NewHome()
 	if err != nil {
 		return Exec{}, err
 	}
-	return h.Box.Run(Cmd{Args: append([]string{"rpt"}, args...), Dir: report, Env: h.Box.Env(home, false)})
+	return h.Box.Run(Cmd{Args: append([]string{"report"}, args...), Dir: report, Env: h.Box.Env(home, false)})
 }
 
 // Check runs every check that applies to p.
@@ -115,7 +115,7 @@ func (h *Harness) Check(p *Plugin) *Result {
 }
 
 // describe: one JSON line within 2 s, the repo's version, requires that
-// fits the pinned rpt, the same bytes under hostile settings, and the
+// fits the pinned report, the same bytes under hostile settings, and the
 // plugin's describe.json when it has one.
 func (h *Harness) describe(p *Plugin, r *Result) bool {
 	report, err := h.Box.NewReport()
@@ -142,10 +142,10 @@ func (h *Harness) describe(p *Plugin, r *Result) bool {
 	}
 	d := p.Desc
 	r.check("describe/summary", strings.TrimSpace(d.Summary) != "", "no summary")
-	r.check("describe/usage", strings.HasPrefix(d.Usage, "rpt "+p.Command), "usage %q doesn't start with %q", d.Usage, "rpt "+p.Command)
+	r.check("describe/usage", strings.HasPrefix(d.Usage, "report "+p.Command), "usage %q doesn't start with %q", d.Usage, "report "+p.Command)
 	r.check("describe/version", d.Version == h.Repo, "version %q, want the repo's %q", d.Version, h.Repo)
 	r.check("describe/requires", d.Requires == nil || d.Requires.Fits(h.Version),
-		"requires %s doesn't fit rpt %s %s", requiresString(d.Requires), h.Version.Version, versionString(h.Version))
+		"requires %s doesn't fit report %s %s", requiresString(d.Requires), h.Version.Version, versionString(h.Version))
 	r.check("describe/requires-closed", requiresClosed(d.Requires),
 		"required ranges must close with a max: %s", requiresString(d.Requires))
 	for _, role := range d.Roles {
@@ -158,7 +158,7 @@ func (h *Harness) describe(p *Plugin, r *Result) bool {
 	if want, err := os.ReadFile(filepath.Join(p.Dir, "describe.json")); err == nil {
 		r.check("describe/matches-describe.json", sameDescribe(p.raw, want), "--describe differs from %s (apart from version)", filepath.Join(p.Dir, "describe.json"))
 	}
-	// Under hostile settings the answer must be byte-identical: rpt caches it.
+	// Under hostile settings the answer must be byte-identical: report caches it.
 	hostile, home, err := h.hostile(p)
 	if err == nil {
 		e2, err := h.Box.Run(Cmd{Args: []string{p.exe(), "--describe"}, Dir: hostile, Env: h.Box.Env(home, false, hostileEnv(home)...)})
@@ -221,7 +221,7 @@ func sameDescribe(a, b []byte) bool {
 	return bytes.Equal(xa, ya)
 }
 
-// listed: rpt help --json lists it as a plugin, not shadowed, not
+// listed: report help --json lists it as a plugin, not shadowed, not
 // incompatible.
 func (h *Harness) listed(p *Plugin, r *Result) {
 	report, err := h.Box.NewReport()
@@ -229,9 +229,9 @@ func (h *Harness) listed(p *Plugin, r *Result) {
 		r.fail("help/listed", "%v", err)
 		return
 	}
-	e, err := h.rpt(report, "help", "--all", "--json")
+	e, err := h.report(report, "help", "--all", "--json")
 	if err != nil || e.Code != 0 {
-		r.fail("help/listed", "rpt help --all --json: exit %d %v: %s", e.Code, err, firstLine(e.Stderr))
+		r.fail("help/listed", "report help --all --json: exit %d %v: %s", e.Code, err, firstLine(e.Stderr))
 		return
 	}
 	for _, l := range nonEmptyLines(e.Stdout) {
@@ -240,10 +240,10 @@ func (h *Harness) listed(p *Plugin, r *Result) {
 			continue
 		}
 		r.check("help/listed", c.Source == sdk.SourceExtension && !c.Shadowed && !c.Incompatible,
-			"rpt help lists it with source %q, shadowed %v, incompatible %v", c.Source, c.Shadowed, c.Incompatible)
+			"report help lists it with source %q, shadowed %v, incompatible %v", c.Source, c.Shadowed, c.Incompatible)
 		return
 	}
-	r.fail("help/listed", "rpt help --all --json doesn't list %s", p.Command)
+	r.fail("help/listed", "report help --all --json doesn't list %s", p.Command)
 }
 
 // helpAndComplete: --help shows the usage, __complete ends with a
@@ -276,12 +276,12 @@ func (h *Harness) stdinFor(report, stdin string) ([]byte, error) {
 	case "":
 		return nil, nil
 	case "assemble":
-		e, err := h.rpt(report, "assemble")
+		e, err := h.report(report, "assemble")
 		if err != nil {
 			return nil, err
 		}
 		if e.Code != 0 && e.Code != 1 {
-			return nil, fmt.Errorf("rpt assemble: exit %d: %s", e.Code, firstLine(e.Stderr))
+			return nil, fmt.Errorf("report assemble: exit %d: %s", e.Code, firstLine(e.Stderr))
 		}
 		return e.Stdout, nil
 	default:
@@ -435,7 +435,7 @@ func (h *Harness) records(p *Plugin, r *Result, name string, e Exec, report stri
 	return ps
 }
 
-// validAfterWrite: a writer's change leaves rpt validate with no errors it
+// validAfterWrite: a writer's change leaves report validate with no errors it
 // didn't have on the fixture.
 func (h *Harness) validAfterWrite(r *Result, name, report string) {
 	fresh, err := h.Box.NewReport()
@@ -443,7 +443,7 @@ func (h *Harness) validAfterWrite(r *Result, name, report string) {
 		return
 	}
 	count := func(dir string) int {
-		e, err := h.rpt(dir, "validate", "--json")
+		e, err := h.report(dir, "validate", "--json")
 		if err != nil {
 			return -1
 		}
@@ -457,10 +457,10 @@ func (h *Harness) validAfterWrite(r *Result, name, report string) {
 		return n
 	}
 	b, a := count(fresh), count(report)
-	r.check(name+"/validate", a <= b, "rpt validate: %d errors after the write, %d before", a, b)
+	r.check(name+"/validate", a <= b, "report validate: %d errors after the write, %d before", a, b)
 }
 
-// checker: the run rpt-tui's c makes (no args, no stdin, stdout a pipe),
+// checker: the run report-tui's c makes (no args, no stdin, stdout a pipe),
 // and the promises a checker makes.
 func (h *Harness) checker(p *Plugin, r *Result) {
 	report, err := h.Box.NewReport()
@@ -525,7 +525,7 @@ func (h *Harness) checker(p *Plugin, r *Result) {
 	h.hostileRun(p, r, e.Stdout)
 }
 
-// byID: an ID argument limits the output to that file (and rpt.yaml).
+// byID: an ID argument limits the output to that file (and report.yaml).
 func (h *Harness) byID(p *Plugin, r *Result, ps []sdk.Problem) {
 	report, err := h.Box.NewReport()
 	if err != nil {
@@ -544,7 +544,7 @@ func (h *Harness) byID(p *Plugin, r *Result, ps []sdk.Problem) {
 			r.fail("checker/by-id", "%v", err)
 			continue
 		}
-		// The item's own evidence is part of it (rpt-secrets scans it).
+		// The item's own evidence is part of it (report-secrets scans it).
 		own := h.evidencePaths(report, id)
 		var bad []string
 		got := 0
@@ -559,7 +559,7 @@ func (h *Harness) byID(p *Plugin, r *Result, ps []sdk.Problem) {
 				bad = append(bad, q.Path)
 			}
 		}
-		r.check("checker/by-id", len(bad) == 0 && got > 0, "rpt-%s %s: problems in %v, and %d in %s", p.Command, id, bad, got, pr.Path)
+		r.check("checker/by-id", len(bad) == 0 && got > 0, "report-%s %s: problems in %v, and %d in %s", p.Command, id, bad, got, pr.Path)
 	}
 	if len(tried) == 0 {
 		r.skip("checker/by-id", "the fixture gives this checker no problem in a finding or page")
@@ -571,7 +571,7 @@ func (h *Harness) byID(p *Plugin, r *Result, ps []sdk.Problem) {
 func (h *Harness) itemPaths(report string) map[string]string {
 	ids := map[string]string{}
 	for _, kind := range []string{"finding", "page"} {
-		e, err := h.rpt(report, kind, "get", "--json")
+		e, err := h.report(report, kind, "get", "--json")
 		if err != nil {
 			continue
 		}
@@ -589,7 +589,7 @@ func (h *Harness) itemPaths(report string) map[string]string {
 // to the report.
 func (h *Harness) evidencePaths(report, id string) map[string]bool {
 	out := map[string]bool{}
-	e, err := h.rpt(report, "evidence", "get", "--json", id)
+	e, err := h.report(report, "evidence", "get", "--json", id)
 	if err != nil {
 		return out
 	}
@@ -604,7 +604,7 @@ func (h *Harness) evidencePaths(report, id string) map[string]bool {
 
 // terminal: on a terminal the output is for people, never records. Both
 // streams are the terminal, as for a person: problems may show on either
-// (rpt shows them on stderr).
+// (report shows them on stderr).
 func (h *Harness) terminal(p *Plugin, r *Result, expectOutput bool) {
 	report, err := h.Box.NewReport()
 	if err != nil {
@@ -630,8 +630,8 @@ func (h *Harness) terminal(p *Plugin, r *Result, expectOutput bool) {
 	r.check("checker/terminal", !expectOutput || len(bytes.TrimSpace(out)) > 0, "nothing shown on a terminal, though there are problems")
 }
 
-// brokenFile: a finding rpt can't read is skipped with a notice, not
-// reported (rpt validate does that), and the rest is still checked.
+// brokenFile: a finding report can't read is skipped with a notice, not
+// reported (report validate does that), and the rest is still checked.
 func (h *Harness) brokenFile(p *Plugin, r *Result) {
 	report, err := h.Box.NewReport()
 	if err != nil {
@@ -648,11 +648,11 @@ func (h *Harness) brokenFile(p *Plugin, r *Result) {
 		return
 	}
 	r.check("checker/broken-file", e.Code == 0 || e.Code == 1, "exit %d with a broken finding: %s", e.Code, firstLine(e.Stderr))
-	r.check("checker/broken-file-not-reported", !bytes.Contains(e.Stdout, []byte(`"rule":"readable"`)), "re-emitted rpt's readable problem")
+	r.check("checker/broken-file-not-reported", !bytes.Contains(e.Stdout, []byte(`"rule":"readable"`)), "re-emitted report's readable problem")
 	r.check("checker/broken-file-notice", bytes.Contains(e.Stderr, []byte("conformance-broken.md")), "no stderr notice naming the skipped file")
 }
 
-// settingsChecks: a typo is a pluginSchema error in rpt validate and a
+// settingsChecks: a typo is a pluginSchema error in report validate and a
 // warning in the run; an unusable value is exit 3.
 func (h *Harness) settingsChecks(p *Plugin, r *Result) {
 	if p.Desc.Schemas == nil || len(p.Desc.Schemas.Config) == 0 {
@@ -664,12 +664,12 @@ func (h *Harness) settingsChecks(p *Plugin, r *Result) {
 		return
 	}
 	member := "x-" + p.Command
-	if e, err := h.rpt(report, "config", "set", member+".conformancetypo", "1"); err != nil || e.Code != 0 {
-		r.fail("settings/typo", "rpt config set: exit %d: %s", e.Code, firstLine(e.Stderr))
+	if e, err := h.report(report, "config", "set", member+".conformancetypo", "1"); err != nil || e.Code != 0 {
+		r.fail("settings/typo", "report config set: exit %d: %s", e.Code, firstLine(e.Stderr))
 		return
 	}
-	e, _ := h.rpt(report, "validate", "--json")
-	r.check("settings/typo-validate", bytes.Contains(e.Stdout, []byte(`"rule":"pluginSchema"`)), "rpt validate doesn't report the typo in %s as pluginSchema", member)
+	e, _ := h.report(report, "validate", "--json")
+	r.check("settings/typo-validate", bytes.Contains(e.Stdout, []byte(`"rule":"pluginSchema"`)), "report validate doesn't report the typo in %s as pluginSchema", member)
 	e, err = h.run(p, report, nil, nil)
 	r.check("settings/typo-run", err == nil && (e.Code == 0 || e.Code == 1) && bytes.Contains(e.Stderr, []byte("conformancetypo")),
 		"a typo in %s: exit %d, and the warning must name it: %s", member, e.Code, firstLine(e.Stderr))
@@ -680,8 +680,8 @@ func (h *Harness) settingsChecks(p *Plugin, r *Result) {
 		bad = map[string]any{"strict": "maybe"}
 	}
 	for k, v := range bad {
-		if e, err := h.rpt(report, "config", "set", member+"."+k, fmt.Sprint(v)); err != nil || e.Code != 0 {
-			r.fail("settings/unusable", "rpt config set %s.%s: exit %d: %s", member, k, e.Code, firstLine(e.Stderr))
+		if e, err := h.report(report, "config", "set", member+"."+k, fmt.Sprint(v)); err != nil || e.Code != 0 {
+			r.fail("settings/unusable", "report config set %s.%s: exit %d: %s", member, k, e.Code, firstLine(e.Stderr))
 			return
 		}
 	}
@@ -715,7 +715,7 @@ func (h *Harness) hostile(p *Plugin) (report, home string, err error) {
 	}
 	if p.Spec.UserConfig != nil {
 		b, _ := json.Marshal(p.Spec.UserConfig) // JSON is YAML
-		files[filepath.Join(home, ".config", "rpt", "plugins", p.Command, "config.yaml")] = string(b) + "\n"
+		files[filepath.Join(home, ".config", "report", "plugins", p.Command, "config.yaml")] = string(b) + "\n"
 	}
 	for path, content := range files {
 		if err = os.MkdirAll(filepath.Dir(path), 0o755); err != nil {

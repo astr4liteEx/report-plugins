@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/astr4liteEx/rpt/sdk"
+	"github.com/astr4liteEx/report/sdk"
 )
 
 // Checker holds the keys every checker's x-<command> section shares. Embed
@@ -61,7 +61,7 @@ type Summary struct {
 }
 
 // Notice is the stderr line about suppressions, or "" when there were
-// none: "4 problems ignored, 1 rule disabled by rpt.yaml".
+// none: "4 problems ignored, 1 rule disabled by report.yaml".
 func (s Summary) Notice() string {
 	var parts []string
 	if s.Ignored > 0 {
@@ -124,7 +124,7 @@ func (c Checker) Filter(command string, ps []sdk.Problem, cx Context) ([]sdk.Pro
 }
 
 // Unused is the <command>/unusedIgnore warning for each ignore entry that
-// matched nothing, at the x-<command> line of rpt.yaml.
+// matched nothing, at the x-<command> line of report.yaml.
 func (l *Loaded) Unused(s Summary) []sdk.Problem {
 	var out []sdk.Problem
 	for _, ig := range s.Unused {
@@ -144,7 +144,7 @@ func (l *Loaded) Unused(s Summary) []sdk.Problem {
 	return out
 }
 
-// Levels sets each problem's level from rpt.yaml's rules:, where it names
+// Levels sets each problem's level from report.yaml's rules:, where it names
 // the problem's rule. Call it after the plugin's own defaults.
 func (l *Loaded) Levels(ps []sdk.Problem) {
 	for i := range ps {

@@ -1,11 +1,11 @@
 exit: 0
 --- stdout
-── step 1/1: rpt screenshot "$RPT_PAGE_ID" --caption "$CAPTION" ${FILE:+"$FILE"} $([ -n "$FILE" ] || echo --clipboard)
+── step 1/1: report screenshot "$REPORT_PAGE_ID" --caption "$CAPTION" ${FILE:+"$FILE"} $([ -n "$FILE" ] || echo --clipboard)
 {"kind":"page","schema_version":3,"id":"P-001","title":"Executive summary","path":"pages/P-001-executive-summary.md","body":"The client asked us to test the login service. Users recieve a session\ntoken after login, and the design is very unique.   \n\nDuring testing we found a deploy key in a public build log:\n`api_key = \"q7Rz2Xv9Lm4Tk8Wb3Np6Hd1Yc5Fj0Gs\"`.\n\n![Overview](evidence/P-001-01-overview.png)","evidence":["evidence/P-001-01-overview.png"],"rev":"e3452d24a50fe5d8","assets":[{"ref":"evidence/P-001-01-overview.png","path":"pages/evidence/P-001-01-overview.png","file":"$REPORT/pages/evidence/P-001-01-overview.png","source":"frontmatter","media_type":"image/png"},{"ref":"evidence/P-001-01-overview.png","path":"pages/evidence/P-001-01-overview.png","file":"$REPORT/pages/evidence/P-001-01-overview.png","source":"body","media_type":"image/png","text":"Overview","image":true}]}
 --- stderr
-rpt-screenshot: added to P-001 body: ![Overview](evidence/P-001-01-overview.png)
+report-screenshot: added to P-001 body: ![Overview](evidence/P-001-01-overview.png)
 --- report
-+ .rpt-lock
++ .report-lock
 ~ pages/P-001-executive-summary.md
   @ line 4
   - ---

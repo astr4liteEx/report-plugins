@@ -1,0 +1,1 @@
+{"summary":"Download report-plugins' pinned backends and install its report-tui chains","usage":"report plugins-setup [backends | chains]"}

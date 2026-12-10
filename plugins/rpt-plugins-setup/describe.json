@@ -1,1 +1,0 @@
-{"summary":"Download rpt-plugins' pinned backends and install its rpt-tui chains","usage":"rpt plugins-setup [backends | chains]"}

@@ -1,5 +1,5 @@
 check-fake-page:
-  env: { RPT_PAGE_ID: P-001 }
+  env: { REPORT_PAGE_ID: P-001 }
   exit: 1
   golden: true
 check: { exit: 0 }

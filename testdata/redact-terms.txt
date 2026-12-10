@@ -1,2 +1,2 @@
-# The fixture client, for rpt-redact --terms
+# The fixture client, for report-redact --terms
 Acme

@@ -1,0 +1,26 @@
+# Fake chains for the harness's tests: check-fake-page passes; the rest each
+# break one rule.
+chains:
+  check-fake-page:
+    description: Check the selected page with fakecheck
+    needs: page
+    steps:
+      - { run: 'report fakecheck "$REPORT_PAGE_ID"', allow_failure: true }
+      - 'report fakecheck --strict "$REPORT_PAGE_ID" > "$RUN_TMP/strict.jsonl"'
+  check:
+    description: Named like report-tui's check action
+    steps: ['true']
+  fakecheck:
+    description: Named like a plugin
+    steps: ['true']
+  bad-keys:
+    key: ctrl-x
+    needs: selection
+    colour: red
+    params:
+      lower-case: { kind: number }
+    steps: ['true']
+  untested:
+    steps: ['true']
+  missing-plugin:
+    steps: [{ run: 'report nosuchplugin', allow_failure: true }]

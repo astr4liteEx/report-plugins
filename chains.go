@@ -1,9 +1,9 @@
-package rptplugins
+package reportplugins
 
 import _ "embed"
 
-// Chains is chains/rpt-plugins.yaml, the rpt-tui chains that
-// `rpt plugins-setup chains` installs.
+// Chains is chains/report-plugins.yaml, the report-tui chains that
+// `report plugins-setup chains` installs.
 //
-//go:embed chains/rpt-plugins.yaml
+//go:embed chains/report-plugins.yaml
 var Chains []byte

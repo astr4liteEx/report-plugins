@@ -12,18 +12,18 @@ import (
 	"strings"
 	"time"
 
-	"github.com/astr4liteEx/themis"
-	"github.com/astr4liteEx/themis/backend"
+	"github.com/astr4liteEx/prosecheck"
+	"github.com/astr4liteEx/prosecheck/backend"
 )
 
 // Sandbox is the world a plugin runs in: a throwaway HOME, XDG_* and cache,
-// the built plugins and the pinned rpt on PATH, and nothing else from the
+// the built plugins and the pinned report on PATH, and nothing else from the
 // caller's environment except where the backends are.
 type Sandbox struct {
-	Dir  string // everything below lives here
-	Bin  string // the built plugins
-	Rpt  string // the pinned rpt
-	Home string
+	Dir    string // everything below lives here
+	Bin    string // the built plugins
+	Report string // the pinned report
+	Home   string
 	// Fixture is testdata/report; each run gets a fresh copy.
 	Fixture string
 	// Backends holds a link to each pinned backend found on this machine,
@@ -33,16 +33,16 @@ type Sandbox struct {
 	Found map[string]string
 }
 
-func newSandbox(dir, rpt, fixture string) (*Sandbox, error) {
-	s := &Sandbox{Dir: dir, Bin: filepath.Join(dir, "bin"), Rpt: rpt, Fixture: fixture}
+func newSandbox(dir, report, fixture string) (*Sandbox, error) {
+	s := &Sandbox{Dir: dir, Bin: filepath.Join(dir, "bin"), Report: report, Fixture: fixture}
 	s.Home = filepath.Join(dir, "home")
 	for _, d := range []string{s.Bin, s.Home} {
 		if err := os.MkdirAll(d, 0o755); err != nil {
 			return nil, err
 		}
 	}
-	// Plugins call back into rpt by name when RPT_BIN is unset.
-	if err := os.Symlink(rpt, filepath.Join(s.Bin, "rpt")); err != nil {
+	// Plugins call back into report by name when REPORT_BIN is unset.
+	if err := os.Symlink(report, filepath.Join(s.Bin, "report")); err != nil {
 		return nil, err
 	}
 	s.Backends = filepath.Join(dir, "backends")
@@ -50,7 +50,7 @@ func newSandbox(dir, rpt, fixture string) (*Sandbox, error) {
 	if err := os.MkdirAll(s.Backends, 0o755); err != nil {
 		return nil, err
 	}
-	for name, pin := range themis.Pins().Backends {
+	for name, pin := range prosecheck.Pins().Backends {
 		b, err := backend.Lookup(name, pin.Version)
 		if err != nil {
 			continue // the plugin's runs will say it's missing
@@ -64,7 +64,7 @@ func newSandbox(dir, rpt, fixture string) (*Sandbox, error) {
 }
 
 // Env is the scrubbed environment for a run, with home as HOME, plus extra:
-// PATH holds the plugins, rpt and the system folders, and the pinned
+// PATH holds the plugins, report and the system folders, and the pinned
 // backends come through THEMIS_BACKENDS, which hideBackends leaves
 // out.
 func (s *Sandbox) Env(home string, hideBackends bool, extra ...string) []string {

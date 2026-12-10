@@ -1,13 +1,13 @@
-// Command conformance holds every plugin in plugins/ to rpt's protocol and
+// Command conformance holds every plugin in plugins/ to report's protocol and
 // this repo's rules, against the fixture in testdata/report and the pinned
-// rpt. Run from the repo root:
+// report. Run from the repo root:
 //
-//	go run ./conformance [-update] [-v] [-rpt path] [command...]
+//	go run ./conformance [-update] [-v] [-report path] [command...]
 //
-// It builds each plugins/rpt-<command> that has a conformance.yaml, runs it
-// in a sandbox (throwaway HOME, XDG_* and cache; only the plugins, rpt and
+// It builds each plugins/report-<command> that has a conformance.yaml, runs it
+// in a sandbox (throwaway HOME, XDG_* and cache; only the plugins, report and
 // the pinned backends to find), and checks what applies to its roles. Then
-// it checks chains/rpt-plugins.yaml. -update rewrites the golden files in
+// it checks chains/report-plugins.yaml. -update rewrites the golden files in
 // testdata/expect instead of comparing them; review the diff.
 package main
 
@@ -23,9 +23,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/astr4liteEx/rpt/sdk"
+	"github.com/astr4liteEx/report/sdk"
 
-	rptplugins "github.com/astr4liteEx/rpt-plugins"
+	reportplugins "github.com/astr4liteEx/report-plugins"
 )
 
 func main() {
@@ -37,11 +37,11 @@ func run(args []string, stdout, stderr io.Writer) int {
 	fs.SetOutput(stderr)
 	update := fs.Bool("update", false, "rewrite the golden files instead of comparing")
 	verbose := fs.Bool("v", false, "list every check, not only failures")
-	rptFlag := fs.String("rpt", "", "the rpt to test against (default $RPT_BIN, then .cache/bin/rpt, then PATH)")
+	rptFlag := fs.String("report", "", "the report to test against (default $REPORT_BIN, then .cache/bin/report, then PATH)")
 	root := fs.String("root", ".", "the repo root")
 	pluginsDir := fs.String("plugins", "plugins", "where the plugins are, relative to the root")
 	expect := fs.String("expect", "testdata/expect", "where the golden files are, relative to the root")
-	chains := fs.String("chains", "chains", "where rpt-plugins.yaml and its conformance.yaml are, relative to the root")
+	chains := fs.String("chains", "chains", "where report-plugins.yaml and its conformance.yaml are, relative to the root")
 	noChains := fs.Bool("no-chains", false, "skip the chains check")
 	if err := fs.Parse(args); err != nil {
 		return 2
@@ -82,22 +82,22 @@ func run(args []string, stdout, stderr io.Writer) int {
 	return 0
 }
 
-// setup finds the pinned rpt and makes the sandbox.
+// setup finds the pinned report and makes the sandbox.
 func setup(root, rptPath string, update bool) (*Harness, func(), error) {
-	pins := rptplugins.Pins()
-	rpt, info, err := findRpt(root, rptPath)
+	pins := reportplugins.Pins()
+	report, info, err := findRpt(root, rptPath)
 	if err != nil {
 		return nil, nil, err
 	}
-	if info.Version != pins.Rpt {
-		fmt.Fprintf(os.Stderr, "conformance: warning: %s is rpt %s; the pin is %s\n", rpt, info.Version, pins.Rpt)
+	if info.Version != pins.Report {
+		fmt.Fprintf(os.Stderr, "conformance: warning: %s is report %s; the pin is %s\n", report, info.Version, pins.Report)
 	}
-	dir, err := os.MkdirTemp("", "rpt-conformance-")
+	dir, err := os.MkdirTemp("", "report-conformance-")
 	if err != nil {
 		return nil, nil, err
 	}
 	cleanup := func() { os.RemoveAll(dir) }
-	box, err := newSandbox(dir, rpt, filepath.Join(root, "testdata", "report"))
+	box, err := newSandbox(dir, report, filepath.Join(root, "testdata", "report"))
 	if err != nil {
 		cleanup()
 		return nil, nil, err
@@ -110,11 +110,11 @@ func setup(root, rptPath string, update bool) (*Harness, func(), error) {
 	return &Harness{Root: root, Box: box, Schemas: schemas, Version: info, Repo: pins.Repo, Update: update}, cleanup, nil
 }
 
-// findRpt: the flag, $RPT_BIN, .cache/bin/rpt, then PATH; it must write
+// findRpt: the flag, $REPORT_BIN, .cache/bin/report, then PATH; it must write
 // record schema 3 and read format 2.
 func findRpt(root, flagPath string) (string, sdk.VersionInfo, error) {
 	var tried []string
-	for _, c := range []string{flagPath, os.Getenv("RPT_BIN"), filepath.Join(root, ".cache", "bin", "rpt"), "rpt"} {
+	for _, c := range []string{flagPath, os.Getenv("REPORT_BIN"), filepath.Join(root, ".cache", "bin", "report"), "report"} {
 		if c == "" {
 			continue
 		}
@@ -130,7 +130,7 @@ func findRpt(root, flagPath string) (string, sdk.VersionInfo, error) {
 		}
 		tried = append(tried, p)
 	}
-	return "", sdk.VersionInfo{}, fmt.Errorf("no rpt advertising report schema 3 and format 2 (run scripts/check.sh, or pass -rpt); tried %v", tried)
+	return "", sdk.VersionInfo{}, fmt.Errorf("no report advertising report schema 3 and format 2 (run scripts/check.sh, or pass -report); tried %v", tried)
 }
 
 // build compiles each plugin with a conformance.yaml (only those named,
@@ -142,7 +142,7 @@ func build(h *Harness, dir string, only []string) ([]*Plugin, error) {
 	}
 	var out []*Plugin
 	for _, e := range entries {
-		cmd, ok := strings.CutPrefix(e.Name(), "rpt-")
+		cmd, ok := strings.CutPrefix(e.Name(), "report-")
 		if !e.IsDir() || !ok || (len(only) > 0 && !slices.Contains(only, cmd)) {
 			continue
 		}
@@ -163,7 +163,7 @@ func build(h *Harness, dir string, only []string) ([]*Plugin, error) {
 	}
 	for _, name := range only {
 		if !slices.ContainsFunc(out, func(p *Plugin) bool { return p.Command == name }) {
-			return nil, fmt.Errorf("no plugins/rpt-%s/conformance.yaml", name)
+			return nil, fmt.Errorf("no plugins/report-%s/conformance.yaml", name)
 		}
 	}
 	return out, nil

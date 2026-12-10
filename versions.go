@@ -1,7 +1,7 @@
-// Package rptplugins holds what every plugin and the harness share from the
+// Package reportplugins holds what every plugin and the harness share from the
 // repo root: the pins in the versions file. The backends' pins are the
-// checks tool's (themis.Pins).
-package rptplugins
+// checks tool's (prosecheck.Pins).
+package reportplugins
 
 import (
 	_ "embed"
@@ -16,9 +16,9 @@ var versionsFile []byte
 // Versions is the versions file: every pinned version in the repo.
 type Versions struct {
 	// Repo is this repo's release, as every plugin's --describe reports it.
-	Repo string `yaml:"rpt-plugins"`
-	// Rpt is the rpt release CI tests against.
-	Rpt string `yaml:"rpt"`
+	Repo string `yaml:"report-plugins"`
+	// Report is the report release CI tests against.
+	Report string `yaml:"report"`
 }
 
 // Pins parses the embedded versions file. It panics on a broken file, which
@@ -37,8 +37,8 @@ func ParseVersions(b []byte) (Versions, error) {
 	if err := yaml.Unmarshal(b, &v); err != nil {
 		return v, fmt.Errorf("versions: %w", err)
 	}
-	if v.Repo == "" || v.Rpt == "" {
-		return v, fmt.Errorf("versions: rpt-plugins and rpt are required")
+	if v.Repo == "" || v.Report == "" {
+		return v, fmt.Errorf("versions: report-plugins and report are required")
 	}
 	return v, nil
 }

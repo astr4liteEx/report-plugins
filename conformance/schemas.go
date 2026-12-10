@@ -8,11 +8,11 @@ import (
 	"path/filepath"
 	"strings"
 
-	rptschema "github.com/astr4liteEx/rpt/schema"
+	rptschema "github.com/astr4liteEx/report/schema"
 	"github.com/santhosh-tekuri/jsonschema/v6"
 )
 
-// Schemas checks records against rpt's published JSON Schemas, from the rpt
+// Schemas checks records against report's published JSON Schemas, from the report
 // version in go.mod (which a test holds equal to the versions pin).
 type Schemas struct {
 	byKind map[string]*jsonschema.Schema
@@ -36,7 +36,7 @@ func loadSchemas(root string) (*Schemas, error) {
 		ids[strings.TrimSuffix(path, ".schema.json")] = id
 		return nil
 	}
-	// The shared base-kind schemas live in chainkit; rpt keeps only its own.
+	// The shared base-kind schemas live in chainkit; report keeps only its own.
 	for _, kind := range []string{"command", "problem", "version"} {
 		file := kind + ".schema.json"
 		var b []byte
@@ -77,7 +77,7 @@ func loadSchemas(root string) (*Schemas, error) {
 	return s, nil
 }
 
-// Check validates one record line. A kind rpt has no schema for (a
+// Check validates one record line. A kind report has no schema for (a
 // plugin's own x- kind) passes when it is a JSON object with a kind.
 func (s *Schemas) Check(line []byte) (kind string, err error) {
 	v, err := jsonschema.UnmarshalJSON(bytes.NewReader(line))

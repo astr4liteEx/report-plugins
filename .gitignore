@@ -8,5 +8,5 @@ docs/adr/
 prototypes/
 .claude/
 
-# rpt's write lock, left by rpt commands run in the fixture
-.rpt-lock
+# report's write lock, left by report commands run in the fixture
+.report-lock

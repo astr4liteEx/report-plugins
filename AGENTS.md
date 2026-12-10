@@ -6,8 +6,8 @@ Issues are local markdown files under `.scratch/<feature>/`. See `docs/agents/is
 
 ### Context
 
-Stock plugins for [rpt](../rpt). The plugin contract is `../rpt/docs/plugin-protocol.md` and `../rpt/docs/plugin-guide.md`; terms follow `../rpt/GLOSSARY.md`.
+Stock plugins for [report](../report). The plugin contract is `../report/docs/plugin-protocol.md` and `../report/docs/plugin-guide.md`; terms follow `../report/GLOSSARY.md`.
 
 ### Plugins
 
-Writing or changing a plugin, an engine choice, or a shipped rpt-tui chain: `docs/agents/writing-plugins.md`.
+Writing or changing a plugin, an engine choice, or a shipped report-tui chain: `docs/agents/writing-plugins.md`.

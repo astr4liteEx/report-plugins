@@ -1,6 +1,6 @@
-// Package checker is what the checker plugins share on top of the themis
-// tool: the report's findings and pages as themis documents, setting
-// errors from themis named against x-<command>, and the context
+// Package checker is what the checker plugins share on top of the prosecheck
+// tool: the report's findings and pages as prosecheck documents, setting
+// errors from prosecheck named against x-<command>, and the context
 // settings.Filter needs to match ignore entries.
 package checker
 
@@ -9,13 +9,13 @@ import (
 	"os"
 	"strings"
 
-	"github.com/astr4liteEx/rpt/sdk"
+	"github.com/astr4liteEx/report/sdk"
 
-	"github.com/astr4liteEx/themis/doc"
+	"github.com/astr4liteEx/prosecheck/doc"
 
-	"github.com/astr4liteEx/rpt-plugins/internal/problems"
-	"github.com/astr4liteEx/rpt-plugins/internal/rptcli"
-	"github.com/astr4liteEx/rpt-plugins/internal/settings"
+	"github.com/astr4liteEx/report-plugins/internal/problems"
+	"github.com/astr4liteEx/report-plugins/internal/reportcli"
+	"github.com/astr4liteEx/report-plugins/internal/settings"
 )
 
 // Opts say which files a plugin checks.
@@ -27,20 +27,20 @@ type Opts struct {
 	// Titles adds each item's title as a piece (spell checks it).
 	Titles bool
 	// ShowLines lets the terminal view show each problem's source line.
-	// Never for rpt-secrets: the line would show the secret.
+	// Never for report-secrets: the line would show the secret.
 	ShowLines bool
 }
 
 // Docs reads the findings and pages in items as documents named by their
 // path relative to root, carrying their ID and rev. A file that's gone
-// since rpt listed it is left out.
-func Docs(out *problems.Out, root string, items rptcli.Items, o Opts) ([]*doc.Doc, error) {
+// since report listed it is left out.
+func Docs(out *problems.Out, root string, items reportcli.Items, o Opts) ([]*doc.Doc, error) {
 	var docs []*doc.Doc
 	add := func(id, title, rev string, l *sdk.Lines) error {
 		if l == nil || l.File == "" {
 			return nil
 		}
-		rel := rptcli.Rel(root, l.File)
+		rel := reportcli.Rel(root, l.File)
 		if o.MarkdownOnly && !strings.HasSuffix(l.File, ".md") {
 			out.Notice("skipped %s: not a .md file", rel)
 			return nil
@@ -86,7 +86,7 @@ func Docs(out *problems.Out, root string, items rptcli.Items, o Opts) ([]*doc.Do
 	return docs, nil
 }
 
-// Fail ends the run on err from themis: a setting themis can't use is
+// Fail ends the run on err from prosecheck: a setting prosecheck can't use is
 // named in x-<command> and the file that set it; anything else is the
 // check failing. Both exit 3.
 func Fail(out *problems.Out, l *settings.Loaded, err error) int {

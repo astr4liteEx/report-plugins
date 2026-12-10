@@ -2,7 +2,7 @@ exit: 0
 --- stdout
 {"kind":"problem","path":"findings/tls-weak.md","line":5,"rule":"scopeIDsExist","level":"warning","message":"S-99 is not in scope.csv: the target; left out","command":"assemble","schema_version":1}
 --- stderr
-rpt-render-md: wrote $OUT/report.md: 6 findings, 1 page, 5 evidence files
+report-render-md: wrote $OUT/report.md: 6 findings, 1 page, 5 evidence files
 --- report
 --- out
 + evidence/F-003-login.png

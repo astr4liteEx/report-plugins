@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/astr4liteEx/rpt/sdk"
+	"github.com/astr4liteEx/report/sdk"
 
-	"github.com/astr4liteEx/rpt-plugins/internal/rpttest"
+	"github.com/astr4liteEx/report-plugins/internal/reporttest"
 )
 
 const schema = `{
@@ -34,15 +34,15 @@ type demo struct {
 	Words   []string `json:"words"`
 }
 
-// setup makes a scratch report with rpt.yaml's extra lines and a user file.
+// setup makes a scratch report with report.yaml's extra lines and a user file.
 func setup(t *testing.T, report, user string) string {
 	t.Helper()
-	rpttest.Rpt(t)
-	root := rpttest.Report(t)
+	reporttest.ReportBin(t)
+	root := reporttest.Report(t)
 	cfgHome := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", cfgHome)
 	if report != "" {
-		f, err := os.OpenFile(filepath.Join(root, "rpt.yaml"), os.O_APPEND|os.O_WRONLY, 0)
+		f, err := os.OpenFile(filepath.Join(root, "report.yaml"), os.O_APPEND|os.O_WRONLY, 0)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -94,7 +94,7 @@ func TestUnknownKeyWarns(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := strings.Join(l.Warnings, "\n")
-	for _, want := range []string{"unknown setting x-demo.dialekt in rpt.yaml; ignored", "unknown setting x-demo.wordz in " + UserFile("demo")} {
+	for _, want := range []string{"unknown setting x-demo.dialekt in report.yaml; ignored", "unknown setting x-demo.wordz in " + UserFile("demo")} {
 		if !strings.Contains(got, want) {
 			t.Errorf("warnings %q lack %q", got, want)
 		}
@@ -107,7 +107,7 @@ func TestBadNamesTheFile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if u := l.Bad("no", "words", "0"); u.File != "rpt.yaml" || u.Key != "x-demo.words.0" {
+	if u := l.Bad("no", "words", "0"); u.File != "report.yaml" || u.Key != "x-demo.words.0" {
 		t.Errorf("report key: %+v", u)
 	}
 	if u := l.Bad("no", "dialect"); u.File != UserFile("demo") {
@@ -117,9 +117,9 @@ func TestBadNamesTheFile(t *testing.T) {
 
 func TestUnusableValue(t *testing.T) {
 	for _, c := range []struct{ report, user, file, key string }{
-		{"x-demo:\n  dialect: fr\n", "", "rpt.yaml", "x-demo.dialect"},
+		{"x-demo:\n  dialect: fr\n", "", "report.yaml", "x-demo.dialect"},
 		{"", "strict: maybe\n", "user", "x-demo.strict"},
-		{"x-demo:\n  ignore: [{rule: X, finding: nope}]\n", "", "rpt.yaml", "x-demo.ignore.0.finding"},
+		{"x-demo:\n  ignore: [{rule: X, finding: nope}]\n", "", "report.yaml", "x-demo.ignore.0.finding"},
 	} {
 		setup(t, c.report, c.user)
 		_, err := Load(context.Background(), "demo", []byte(schema), &demo{})
@@ -169,12 +169,12 @@ func TestFilter(t *testing.T) {
 	if s.Ignored != 2 || s.Disabled != 1 || s.Rules != 1 || len(s.Unused) != 1 || s.Unused[0].Finding != "F-002" {
 		t.Errorf("summary %+v", s)
 	}
-	if n := s.Notice(); n != "2 problems ignored, 1 rule disabled by rpt.yaml" {
+	if n := s.Notice(); n != "2 problems ignored, 1 rule disabled by report.yaml" {
 		t.Errorf("notice %q", n)
 	}
 	l := &Loaded{Command: "lint", Line: 9, Rev: "abc"}
 	u := l.Unused(s)
-	if len(u) != 1 || u[0].Rule != "lint/unusedIgnore" || u[0].Path != "rpt.yaml" || u[0].Line != 9 || u[0].Rev != "abc" || u[0].Level != sdk.Warning {
+	if len(u) != 1 || u[0].Rule != "lint/unusedIgnore" || u[0].Path != "report.yaml" || u[0].Line != 9 || u[0].Rev != "abc" || u[0].Level != sdk.Warning {
 		t.Errorf("unused %+v", u)
 	}
 }

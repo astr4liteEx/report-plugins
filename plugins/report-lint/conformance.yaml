@@ -1,0 +1,14 @@
+# report-lint against the fixture: the page's trailing spaces (MD009); the
+# findings are lint-clean.
+backends: [rumdl]
+runs:
+  - name: lint
+    args: []
+  - name: lint-page
+    args: [P-001]
+  - name: lint-diff
+    args: [--diff]
+    output: text
+# An option rumdl doesn't have: the schema can't catch it, rumdl can.
+bad_setting:
+  options.MD007.bogus: 1

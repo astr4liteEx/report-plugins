@@ -7,10 +7,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/astr4liteEx/rpt-plugins/internal/rpttest"
+	"github.com/astr4liteEx/report-plugins/internal/reporttest"
 )
 
-// findRpt must read the per-kind contract. rpt before step 3.3 announced a
+// findRpt must read the per-kind contract. report before step 3.3 announced a
 // tool-wide schema_version 3 and no schema_versions; that is not an
 // advertisement of report schema 3 and must not be selected.
 func TestFindRptRequiresPerKindAdvertisement(t *testing.T) {
@@ -22,15 +22,15 @@ func TestFindRptRequiresPerKindAdvertisement(t *testing.T) {
 		}
 		return p
 	}
-	t.Setenv("RPT_BIN", "")
-	t.Setenv("PATH", t.TempDir()) // nothing named rpt to fall back to
+	t.Setenv("REPORT_BIN", "")
+	t.Setenv("PATH", t.TempDir()) // nothing named report to fall back to
 
-	old := fake("rpt-old", `{"kind":"version","version":"v0.2.1","schema_version":3,"format":2}`)
+	old := fake("report-old", `{"kind":"version","version":"v0.2.1","schema_version":3,"format":2}`)
 	if _, _, err := findRpt(dir, old); err == nil {
 		t.Fatal("findRpt accepted a tool-wide schema_version without schema_versions")
 	}
 
-	current := fake("rpt-current", `{"kind":"version","version":"dev","schema_versions":{"report":3},"format":2,"schema_version":1}`)
+	current := fake("report-current", `{"kind":"version","version":"dev","schema_versions":{"report":3},"format":2,"schema_version":1}`)
 	got, v, err := findRpt(dir, current)
 	if err != nil {
 		t.Fatalf("findRpt rejected the per-kind advertisement: %v", err)
@@ -43,9 +43,9 @@ func TestFindRptRequiresPerKindAdvertisement(t *testing.T) {
 // harness runs the harness over the test plugins and chains in testdata.
 func harness(t *testing.T, args ...string) (string, int) {
 	t.Helper()
-	rpt := rpttest.Rpt(t)
+	report := reporttest.ReportBin(t)
 	var out, errOut bytes.Buffer
-	base := []string{"-root", rpttest.RepoRoot(), "-rpt", rpt,
+	base := []string{"-root", reporttest.RepoRoot(), "-report", report,
 		"-plugins", "conformance/testdata/plugins", "-expect", "conformance/testdata/expect", "-chains", "conformance/testdata/chains"}
 	code := run(append(base, args...), &out, &errOut)
 	if errOut.Len() > 0 {
@@ -62,7 +62,7 @@ func TestReferenceCheckerPasses(t *testing.T) {
 	}
 }
 
-// Each rule rpt-fakebad breaks is caught.
+// Each rule report-fakebad breaks is caught.
 func TestBrokenCheckerFails(t *testing.T) {
 	out, code := harness(t, "-no-chains", "fakebad")
 	if code != 1 {
@@ -83,7 +83,7 @@ func TestBrokenCheckerFails(t *testing.T) {
 	}
 }
 
-// The chains check holds a chain to what rpt-tui reads and runs its steps.
+// The chains check holds a chain to what report-tui reads and runs its steps.
 func TestChains(t *testing.T) {
 	out, code := harness(t, "fakecheck")
 	if code != 1 {

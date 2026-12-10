@@ -1,38 +1,38 @@
 exit: 0
 --- stdout
-── step 1/4: rpt lint "$RPT_FINDING_ID"
+── step 1/4: report lint "$REPORT_FINDING_ID"
 {"kind":"problem","path":"findings/github-token.md","line":19,"column":1,"rule":"lint/MD059","level":"warning","message":"Link text should be descriptive","command":"lint","rev":"3acebed41178ce08","schema_version":1}
-── step 2/4: rpt spag "$RPT_FINDING_ID"
+── step 2/4: report spag "$REPORT_FINDING_ID"
 {"kind":"problem","path":"findings/github-token.md","line":11,"column":32,"rule":"spag/OrthographicConsistency","level":"warning","message":"The canonical dictionary spelling is `GitHub`.","command":"spag","suggestions":["GitHub"],"end_column":37,"rev":"3acebed41178ce08","schema_version":1}
 {"kind":"problem","path":"findings/github-token.md","line":12,"column":1,"rule":"spag/OrthographicConsistency","level":"warning","message":"The canonical dictionary spelling is `JavaScript`.","command":"spag","suggestions":["JavaScript"],"end_column":10,"rev":"3acebed41178ce08","schema_version":1}
 {"kind":"problem","path":"findings/github-token.md","line":3,"column":8,"rule":"spag/OrthographicConsistency","level":"warning","message":"The canonical dictionary spelling is `GitHub`.","command":"spag","suggestions":["GitHub"],"end_column":13,"rev":"3acebed41178ce08","schema_version":1}
 {"kind":"problem","path":"findings/github-token.md","line":23,"column":3,"rule":"spag/OrthographicConsistency","level":"warning","message":"The canonical dictionary spelling is `GitHub`.","command":"spag","suggestions":["GitHub"],"end_column":8,"rev":"3acebed41178ce08","schema_version":1}
-── step 3/4: rpt style "$RPT_FINDING_ID"
-{"kind":"problem","path":"findings/github-token.md","line":3,"column":8,"rule":"style/rpt.Products","level":"warning","message":"Use 'GitHub' instead of 'Github'.","command":"style","end_column":13,"rev":"3acebed41178ce08","schema_version":1}
-{"kind":"problem","path":"findings/github-token.md","line":3,"column":8,"rule":"style/rpt.Title","level":"warning","message":"Use sentence case for the title 'Github Token Exposed In Build Logs'.","command":"style","end_column":41,"rev":"3acebed41178ce08","schema_version":1}
-{"kind":"problem","path":"findings/github-token.md","line":11,"column":12,"rule":"style/rpt.Terms","level":"warning","message":"Use 'penetration test' instead of 'pen test'.","command":"style","end_column":19,"rev":"3acebed41178ce08","schema_version":1}
-{"kind":"problem","path":"findings/github-token.md","line":11,"column":32,"rule":"style/rpt.Products","level":"warning","message":"Use 'GitHub' instead of 'Github'.","command":"style","end_column":37,"rev":"3acebed41178ce08","schema_version":1}
-{"kind":"problem","path":"findings/github-token.md","line":12,"column":1,"rule":"style/rpt.Products","level":"warning","message":"Use 'JavaScript' instead of 'Javascript'.","command":"style","end_column":10,"rev":"3acebed41178ce08","schema_version":1}
-{"kind":"problem","path":"findings/github-token.md","line":12,"column":27,"rule":"style/rpt.SQLi","level":"warning","message":"Use 'SQL injection' instead of 'SQLi' in prose.","command":"style","end_column":30,"rev":"3acebed41178ce08","schema_version":1}
-{"kind":"problem","path":"findings/github-token.md","line":19,"column":2,"rule":"style/rpt.ClickHere","level":"warning","message":"Say what the link is instead of 'click here'.","command":"style","end_column":11,"rev":"3acebed41178ce08","schema_version":1}
-{"kind":"problem","path":"findings/github-token.md","line":21,"column":4,"rule":"style/rpt.Headings","level":"warning","message":"Use sentence case for the heading 'Proof of Concept'.","command":"style","end_column":19,"rev":"3acebed41178ce08","schema_version":1}
-{"kind":"problem","path":"findings/github-token.md","line":23,"column":3,"rule":"style/rpt.Products","level":"warning","message":"Use 'GitHub' instead of 'Github'.","command":"style","end_column":8,"rev":"3acebed41178ce08","schema_version":1}
-── step 4/4: rpt secrets "$RPT_FINDING_ID"
+── step 3/4: report style "$REPORT_FINDING_ID"
+{"kind":"problem","path":"findings/github-token.md","line":3,"column":8,"rule":"style/report.Products","level":"warning","message":"Use 'GitHub' instead of 'Github'.","command":"style","end_column":13,"rev":"3acebed41178ce08","schema_version":1}
+{"kind":"problem","path":"findings/github-token.md","line":3,"column":8,"rule":"style/report.Title","level":"warning","message":"Use sentence case for the title 'Github Token Exposed In Build Logs'.","command":"style","end_column":41,"rev":"3acebed41178ce08","schema_version":1}
+{"kind":"problem","path":"findings/github-token.md","line":11,"column":12,"rule":"style/report.Terms","level":"warning","message":"Use 'penetration test' instead of 'pen test'.","command":"style","end_column":19,"rev":"3acebed41178ce08","schema_version":1}
+{"kind":"problem","path":"findings/github-token.md","line":11,"column":32,"rule":"style/report.Products","level":"warning","message":"Use 'GitHub' instead of 'Github'.","command":"style","end_column":37,"rev":"3acebed41178ce08","schema_version":1}
+{"kind":"problem","path":"findings/github-token.md","line":12,"column":1,"rule":"style/report.Products","level":"warning","message":"Use 'JavaScript' instead of 'Javascript'.","command":"style","end_column":10,"rev":"3acebed41178ce08","schema_version":1}
+{"kind":"problem","path":"findings/github-token.md","line":12,"column":27,"rule":"style/report.SQLi","level":"warning","message":"Use 'SQL injection' instead of 'SQLi' in prose.","command":"style","end_column":30,"rev":"3acebed41178ce08","schema_version":1}
+{"kind":"problem","path":"findings/github-token.md","line":19,"column":2,"rule":"style/report.ClickHere","level":"warning","message":"Say what the link is instead of 'click here'.","command":"style","end_column":11,"rev":"3acebed41178ce08","schema_version":1}
+{"kind":"problem","path":"findings/github-token.md","line":21,"column":4,"rule":"style/report.Headings","level":"warning","message":"Use sentence case for the heading 'Proof of Concept'.","command":"style","end_column":19,"rev":"3acebed41178ce08","schema_version":1}
+{"kind":"problem","path":"findings/github-token.md","line":23,"column":3,"rule":"style/report.Products","level":"warning","message":"Use 'GitHub' instead of 'Github'.","command":"style","end_column":8,"rev":"3acebed41178ce08","schema_version":1}
+── step 4/4: report secrets "$REPORT_FINDING_ID"
 --- stderr
-rpt-lint: findings/github-token.md:19:1: warning: Link text should be descriptive [lint/MD059]
-rpt-spag: findings/github-token.md:11:32: warning: The canonical dictionary spelling is `GitHub`. [spag/OrthographicConsistency]
-rpt-spag: findings/github-token.md:12:1: warning: The canonical dictionary spelling is `JavaScript`. [spag/OrthographicConsistency]
-rpt-spag: findings/github-token.md:3:8: warning: The canonical dictionary spelling is `GitHub`. [spag/OrthographicConsistency]
-rpt-spag: findings/github-token.md:23:3: warning: The canonical dictionary spelling is `GitHub`. [spag/OrthographicConsistency]
-rpt-style: findings/github-token.md:3:8: warning: Use 'GitHub' instead of 'Github'. [style/rpt.Products]
-rpt-style: findings/github-token.md:3:8: warning: Use sentence case for the title 'Github Token Exposed In Build Logs'. [style/rpt.Title]
-rpt-style: findings/github-token.md:11:12: warning: Use 'penetration test' instead of 'pen test'. [style/rpt.Terms]
-rpt-style: findings/github-token.md:11:32: warning: Use 'GitHub' instead of 'Github'. [style/rpt.Products]
-rpt-style: findings/github-token.md:12:1: warning: Use 'JavaScript' instead of 'Javascript'. [style/rpt.Products]
-rpt-style: findings/github-token.md:12:27: warning: Use 'SQL injection' instead of 'SQLi' in prose. [style/rpt.SQLi]
-rpt-style: findings/github-token.md:19:2: warning: Say what the link is instead of 'click here'. [style/rpt.ClickHere]
-rpt-style: findings/github-token.md:21:4: warning: Use sentence case for the heading 'Proof of Concept'. [style/rpt.Headings]
-rpt-style: findings/github-token.md:23:3: warning: Use 'GitHub' instead of 'Github'. [style/rpt.Products]
-rpt-secrets: 1 image not scanned (rpt-secrets reads text, not images)
+report-lint: findings/github-token.md:19:1: warning: Link text should be descriptive [lint/MD059]
+report-spag: findings/github-token.md:11:32: warning: The canonical dictionary spelling is `GitHub`. [spag/OrthographicConsistency]
+report-spag: findings/github-token.md:12:1: warning: The canonical dictionary spelling is `JavaScript`. [spag/OrthographicConsistency]
+report-spag: findings/github-token.md:3:8: warning: The canonical dictionary spelling is `GitHub`. [spag/OrthographicConsistency]
+report-spag: findings/github-token.md:23:3: warning: The canonical dictionary spelling is `GitHub`. [spag/OrthographicConsistency]
+report-style: findings/github-token.md:3:8: warning: Use 'GitHub' instead of 'Github'. [style/report.Products]
+report-style: findings/github-token.md:3:8: warning: Use sentence case for the title 'Github Token Exposed In Build Logs'. [style/report.Title]
+report-style: findings/github-token.md:11:12: warning: Use 'penetration test' instead of 'pen test'. [style/report.Terms]
+report-style: findings/github-token.md:11:32: warning: Use 'GitHub' instead of 'Github'. [style/report.Products]
+report-style: findings/github-token.md:12:1: warning: Use 'JavaScript' instead of 'Javascript'. [style/report.Products]
+report-style: findings/github-token.md:12:27: warning: Use 'SQL injection' instead of 'SQLi' in prose. [style/report.SQLi]
+report-style: findings/github-token.md:19:2: warning: Say what the link is instead of 'click here'. [style/report.ClickHere]
+report-style: findings/github-token.md:21:4: warning: Use sentence case for the heading 'Proof of Concept'. [style/report.Headings]
+report-style: findings/github-token.md:23:3: warning: Use 'GitHub' instead of 'Github'. [style/report.Products]
+report-secrets: 1 image not scanned (report-secrets reads text, not images)
 --- report
 --- out

@@ -10,7 +10,7 @@ jobs:
   release:
     uses: astr4liteEx/chainkit/.github/workflows/reusable-release.yml@rebuild
     with:
-      release-name: rpt-plugins
+      release-name: report-plugins
       chainkit-repository: astr4liteEx/chainkit
       chainkit-ref: rebuild
     secrets:

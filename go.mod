@@ -1,13 +1,13 @@
-module github.com/astr4liteEx/rpt-plugins
+module github.com/astr4liteEx/report-plugins
 
 go 1.27.0
 
 toolchain go1.27.4
 
 require (
-	github.com/astr4liteEx/rpt v0.2.0
-	github.com/astr4liteEx/rpt/sdk v0.2.0
-	github.com/astr4liteEx/themis v0.1.0
+	github.com/astr4liteEx/report v0.2.0
+	github.com/astr4liteEx/report/sdk v0.2.0
+	github.com/astr4liteEx/prosecheck v0.1.0
 	github.com/charmbracelet/x/term v0.2.2
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
 	go.yaml.in/yaml/v3 v3.0.6
@@ -35,6 +35,8 @@ require (
 
 replace github.com/astr4liteEx/chainkit => ../chainkit
 
-replace github.com/astr4liteEx/rpt => ../rpt
+replace github.com/astr4liteEx/report => ../report
 
-replace github.com/astr4liteEx/rpt/sdk => ../rpt/sdk
+replace github.com/astr4liteEx/report/sdk => ../report/sdk
+
+replace github.com/astr4liteEx/prosecheck => ../prosecheck

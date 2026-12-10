@@ -1,6 +1,6 @@
 exit: 1
 --- stdout
-── step 1/2: rpt check
+── step 1/2: report check
 {"kind":"problem","path":"findings/tls-weak.md","line":5,"rule":"scopeIDsExist","level":"error","message":"S-99 is not in scope.csv","command":"validate","schema_version":1}
 {"kind":"problem","path":"findings/github-token.md","line":19,"column":1,"rule":"lint/MD059","level":"warning","message":"Link text should be descriptive","command":"lint","rev":"3acebed41178ce08","schema_version":1}
 {"kind":"problem","path":"pages/P-001-executive-summary.md","line":7,"column":50,"rule":"lint/MD009","level":"warning","message":"3 trailing spaces found","command":"lint","rev":"46fcae6d57061922","schema_version":1}
@@ -10,7 +10,7 @@ exit: 1
 {"kind":"problem","path":"findings/evidence/F-006-capture.txt","line":3,"column":42,"rule":"secrets/netntlm-hash","level":"error","message":"possible secret (netntlm-hash): 1122…(98 chars)","command":"secrets","end_column":139,"schema_version":1}
 {"kind":"problem","path":"findings/evidence/F-006-capture.txt","line":6,"column":19,"rule":"secrets/ntlm-hash","level":"error","message":"possible secret (ntlm-hash): aad3…(65 chars)","command":"secrets","end_column":83,"schema_version":1}
 {"kind":"problem","path":"findings/evidence/F-006-capture.txt","line":9,"column":1,"rule":"secrets/kerberos-hash","level":"error","message":"possible secret (kerberos-hash): $krb…(114 chars)","command":"secrets","end_column":114,"schema_version":1}
-{"kind":"problem","path":"findings/cleartext-credentials.md","line":25,"column":83,"rule":"secrets/inlineAllow","level":"warning","message":"an allow comment has no effect in rpt-secrets; accept a value with x-secrets.allow (rpt secrets --hash prints its hash)","command":"secrets","rev":"e35aff7e54460052","schema_version":1}
+{"kind":"problem","path":"findings/cleartext-credentials.md","line":25,"column":83,"rule":"secrets/inlineAllow","level":"warning","message":"an allow comment has no effect in report-secrets; accept a value with x-secrets.allow (report secrets --hash prints its hash)","command":"secrets","rev":"e35aff7e54460052","schema_version":1}
 {"kind":"problem","path":"findings/github-token.md","line":11,"column":32,"rule":"spag/OrthographicConsistency","level":"warning","message":"The canonical dictionary spelling is `GitHub`.","command":"spag","suggestions":["GitHub"],"end_column":37,"rev":"3acebed41178ce08","schema_version":1}
 {"kind":"problem","path":"findings/github-token.md","line":12,"column":1,"rule":"spag/OrthographicConsistency","level":"warning","message":"The canonical dictionary spelling is `JavaScript`.","command":"spag","suggestions":["JavaScript"],"end_column":10,"rev":"3acebed41178ce08","schema_version":1}
 {"kind":"problem","path":"pages/P-001-executive-summary.md","line":6,"column":54,"rule":"spag/SpellCheck","level":"warning","message":"Did you mean to spell `recieve` this way?","command":"spag","suggestions":["receive","relieve","recipe"],"end_column":60,"rev":"46fcae6d57061922","schema_version":1}
@@ -20,46 +20,46 @@ exit: 1
 {"kind":"problem","path":"findings/weak-password.md","line":3,"column":13,"rule":"spag/SpellCheck","level":"warning","message":"Did you mean to spell `pasword` this way?","command":"spag","suggestions":["password","passwords","pastor"],"end_column":19,"rev":"4ffa9f652ca57fc0","schema_version":1}
 {"kind":"problem","path":"findings/weak-password.md","line":21,"column":3,"rule":"spag/SpellCheck","level":"warning","message":"Did you mean to spell `pasword` this way?","command":"spag","suggestions":["password","passwords","pastor"],"end_column":9,"rev":"4ffa9f652ca57fc0","schema_version":1}
 {"kind":"problem","path":"findings/weak-password.md","line":21,"column":17,"rule":"spag/SpellCheck","level":"warning","message":"Did you mean to spell `screan` this way?","command":"spag","suggestions":["screen","stream","scream"],"end_column":22,"rev":"4ffa9f652ca57fc0","schema_version":1}
-{"kind":"problem","path":"findings/github-token.md","line":3,"column":8,"rule":"style/rpt.Products","level":"warning","message":"Use 'GitHub' instead of 'Github'.","command":"style","end_column":13,"rev":"3acebed41178ce08","schema_version":1}
-{"kind":"problem","path":"findings/github-token.md","line":3,"column":8,"rule":"style/rpt.Title","level":"warning","message":"Use sentence case for the title 'Github Token Exposed In Build Logs'.","command":"style","end_column":41,"rev":"3acebed41178ce08","schema_version":1}
-{"kind":"problem","path":"findings/github-token.md","line":11,"column":12,"rule":"style/rpt.Terms","level":"warning","message":"Use 'penetration test' instead of 'pen test'.","command":"style","end_column":19,"rev":"3acebed41178ce08","schema_version":1}
-{"kind":"problem","path":"findings/github-token.md","line":11,"column":32,"rule":"style/rpt.Products","level":"warning","message":"Use 'GitHub' instead of 'Github'.","command":"style","end_column":37,"rev":"3acebed41178ce08","schema_version":1}
-{"kind":"problem","path":"findings/github-token.md","line":12,"column":1,"rule":"style/rpt.Products","level":"warning","message":"Use 'JavaScript' instead of 'Javascript'.","command":"style","end_column":10,"rev":"3acebed41178ce08","schema_version":1}
-{"kind":"problem","path":"findings/github-token.md","line":12,"column":27,"rule":"style/rpt.SQLi","level":"warning","message":"Use 'SQL injection' instead of 'SQLi' in prose.","command":"style","end_column":30,"rev":"3acebed41178ce08","schema_version":1}
-{"kind":"problem","path":"findings/github-token.md","line":19,"column":2,"rule":"style/rpt.ClickHere","level":"warning","message":"Say what the link is instead of 'click here'.","command":"style","end_column":11,"rev":"3acebed41178ce08","schema_version":1}
-{"kind":"problem","path":"findings/github-token.md","line":21,"column":4,"rule":"style/rpt.Headings","level":"warning","message":"Use sentence case for the heading 'Proof of Concept'.","command":"style","end_column":19,"rev":"3acebed41178ce08","schema_version":1}
-{"kind":"problem","path":"findings/github-token.md","line":23,"column":3,"rule":"style/rpt.Products","level":"warning","message":"Use 'GitHub' instead of 'Github'.","command":"style","end_column":8,"rev":"3acebed41178ce08","schema_version":1}
-{"kind":"problem","path":"pages/P-001-executive-summary.md","line":7,"column":38,"rule":"style/rpt.Absolutes","level":"warning","message":"'very unique' is absolute: drop the qualifier.","command":"style","end_column":48,"rev":"46fcae6d57061922","schema_version":1}
+{"kind":"problem","path":"findings/github-token.md","line":3,"column":8,"rule":"style/report.Products","level":"warning","message":"Use 'GitHub' instead of 'Github'.","command":"style","end_column":13,"rev":"3acebed41178ce08","schema_version":1}
+{"kind":"problem","path":"findings/github-token.md","line":3,"column":8,"rule":"style/report.Title","level":"warning","message":"Use sentence case for the title 'Github Token Exposed In Build Logs'.","command":"style","end_column":41,"rev":"3acebed41178ce08","schema_version":1}
+{"kind":"problem","path":"findings/github-token.md","line":11,"column":12,"rule":"style/report.Terms","level":"warning","message":"Use 'penetration test' instead of 'pen test'.","command":"style","end_column":19,"rev":"3acebed41178ce08","schema_version":1}
+{"kind":"problem","path":"findings/github-token.md","line":11,"column":32,"rule":"style/report.Products","level":"warning","message":"Use 'GitHub' instead of 'Github'.","command":"style","end_column":37,"rev":"3acebed41178ce08","schema_version":1}
+{"kind":"problem","path":"findings/github-token.md","line":12,"column":1,"rule":"style/report.Products","level":"warning","message":"Use 'JavaScript' instead of 'Javascript'.","command":"style","end_column":10,"rev":"3acebed41178ce08","schema_version":1}
+{"kind":"problem","path":"findings/github-token.md","line":12,"column":27,"rule":"style/report.SQLi","level":"warning","message":"Use 'SQL injection' instead of 'SQLi' in prose.","command":"style","end_column":30,"rev":"3acebed41178ce08","schema_version":1}
+{"kind":"problem","path":"findings/github-token.md","line":19,"column":2,"rule":"style/report.ClickHere","level":"warning","message":"Say what the link is instead of 'click here'.","command":"style","end_column":11,"rev":"3acebed41178ce08","schema_version":1}
+{"kind":"problem","path":"findings/github-token.md","line":21,"column":4,"rule":"style/report.Headings","level":"warning","message":"Use sentence case for the heading 'Proof of Concept'.","command":"style","end_column":19,"rev":"3acebed41178ce08","schema_version":1}
+{"kind":"problem","path":"findings/github-token.md","line":23,"column":3,"rule":"style/report.Products","level":"warning","message":"Use 'GitHub' instead of 'Github'.","command":"style","end_column":8,"rev":"3acebed41178ce08","schema_version":1}
+{"kind":"problem","path":"pages/P-001-executive-summary.md","line":7,"column":38,"rule":"style/report.Absolutes","level":"warning","message":"'very unique' is absolute: drop the qualifier.","command":"style","end_column":48,"rev":"46fcae6d57061922","schema_version":1}
 --- stderr
-rpt: findings/tls-weak.md:5: S-99 is not in scope.csv
-rpt-lint: findings/github-token.md:19:1: warning: Link text should be descriptive [lint/MD059]
-rpt-lint: pages/P-001-executive-summary.md:7:50: warning: 3 trailing spaces found [lint/MD009]
-rpt-secrets: 4 images not scanned (rpt-secrets reads text, not images)
-rpt-secrets: findings/cleartext-credentials.md:22:22: possible secret (http-basic-auth): YWRt…(24 chars) [secrets/http-basic-auth]
-rpt-secrets: findings/cleartext-credentials.md:25:39: possible secret (generic-credential-uri): (13 chars) [secrets/generic-credential-uri]
-rpt-secrets: pages/P-001-executive-summary.md:10:13: possible secret (generic-api-key): q7Rz…(31 chars) [secrets/generic-api-key]
-rpt-secrets: findings/evidence/F-006-capture.txt:3:42: possible secret (netntlm-hash): 1122…(98 chars) [secrets/netntlm-hash]
-rpt-secrets: findings/evidence/F-006-capture.txt:6:19: possible secret (ntlm-hash): aad3…(65 chars) [secrets/ntlm-hash]
-rpt-secrets: findings/evidence/F-006-capture.txt:9:1: possible secret (kerberos-hash): $krb…(114 chars) [secrets/kerberos-hash]
-rpt-secrets: findings/cleartext-credentials.md:25:83: warning: an allow comment has no effect in rpt-secrets; accept a value with x-secrets.allow (rpt secrets --hash prints its hash) [secrets/inlineAllow]
-rpt-spag: findings/github-token.md:11:32: warning: The canonical dictionary spelling is `GitHub`. [spag/OrthographicConsistency]
-rpt-spag: findings/github-token.md:12:1: warning: The canonical dictionary spelling is `JavaScript`. [spag/OrthographicConsistency]
-rpt-spag: pages/P-001-executive-summary.md:6:54: warning: Did you mean to spell `recieve` this way? [spag/SpellCheck]
-rpt-spag: pages/P-001-executive-summary.md:7:38: warning: `Unique` is absolute, so consider using `unique` alone or a more precise adjective such as `special`, `rare`, or `unusual`. [spag/VeryUnique]
-rpt-spag: findings/github-token.md:3:8: warning: The canonical dictionary spelling is `GitHub`. [spag/OrthographicConsistency]
-rpt-spag: findings/github-token.md:23:3: warning: The canonical dictionary spelling is `GitHub`. [spag/OrthographicConsistency]
-rpt-spag: findings/weak-password.md:3:13: warning: Did you mean to spell `pasword` this way? [spag/SpellCheck]
-rpt-spag: findings/weak-password.md:21:3: warning: Did you mean to spell `pasword` this way? [spag/SpellCheck]
-rpt-spag: findings/weak-password.md:21:17: warning: Did you mean to spell `screan` this way? [spag/SpellCheck]
-rpt-style: findings/github-token.md:3:8: warning: Use 'GitHub' instead of 'Github'. [style/rpt.Products]
-rpt-style: findings/github-token.md:3:8: warning: Use sentence case for the title 'Github Token Exposed In Build Logs'. [style/rpt.Title]
-rpt-style: findings/github-token.md:11:12: warning: Use 'penetration test' instead of 'pen test'. [style/rpt.Terms]
-rpt-style: findings/github-token.md:11:32: warning: Use 'GitHub' instead of 'Github'. [style/rpt.Products]
-rpt-style: findings/github-token.md:12:1: warning: Use 'JavaScript' instead of 'Javascript'. [style/rpt.Products]
-rpt-style: findings/github-token.md:12:27: warning: Use 'SQL injection' instead of 'SQLi' in prose. [style/rpt.SQLi]
-rpt-style: findings/github-token.md:19:2: warning: Say what the link is instead of 'click here'. [style/rpt.ClickHere]
-rpt-style: findings/github-token.md:21:4: warning: Use sentence case for the heading 'Proof of Concept'. [style/rpt.Headings]
-rpt-style: findings/github-token.md:23:3: warning: Use 'GitHub' instead of 'Github'. [style/rpt.Products]
-rpt-style: pages/P-001-executive-summary.md:7:38: warning: 'very unique' is absolute: drop the qualifier. [style/rpt.Absolutes]
+report: findings/tls-weak.md:5: S-99 is not in scope.csv
+report-lint: findings/github-token.md:19:1: warning: Link text should be descriptive [lint/MD059]
+report-lint: pages/P-001-executive-summary.md:7:50: warning: 3 trailing spaces found [lint/MD009]
+report-secrets: 4 images not scanned (report-secrets reads text, not images)
+report-secrets: findings/cleartext-credentials.md:22:22: possible secret (http-basic-auth): YWRt…(24 chars) [secrets/http-basic-auth]
+report-secrets: findings/cleartext-credentials.md:25:39: possible secret (generic-credential-uri): (13 chars) [secrets/generic-credential-uri]
+report-secrets: pages/P-001-executive-summary.md:10:13: possible secret (generic-api-key): q7Rz…(31 chars) [secrets/generic-api-key]
+report-secrets: findings/evidence/F-006-capture.txt:3:42: possible secret (netntlm-hash): 1122…(98 chars) [secrets/netntlm-hash]
+report-secrets: findings/evidence/F-006-capture.txt:6:19: possible secret (ntlm-hash): aad3…(65 chars) [secrets/ntlm-hash]
+report-secrets: findings/evidence/F-006-capture.txt:9:1: possible secret (kerberos-hash): $krb…(114 chars) [secrets/kerberos-hash]
+report-secrets: findings/cleartext-credentials.md:25:83: warning: an allow comment has no effect in report-secrets; accept a value with x-secrets.allow (report secrets --hash prints its hash) [secrets/inlineAllow]
+report-spag: findings/github-token.md:11:32: warning: The canonical dictionary spelling is `GitHub`. [spag/OrthographicConsistency]
+report-spag: findings/github-token.md:12:1: warning: The canonical dictionary spelling is `JavaScript`. [spag/OrthographicConsistency]
+report-spag: pages/P-001-executive-summary.md:6:54: warning: Did you mean to spell `recieve` this way? [spag/SpellCheck]
+report-spag: pages/P-001-executive-summary.md:7:38: warning: `Unique` is absolute, so consider using `unique` alone or a more precise adjective such as `special`, `rare`, or `unusual`. [spag/VeryUnique]
+report-spag: findings/github-token.md:3:8: warning: The canonical dictionary spelling is `GitHub`. [spag/OrthographicConsistency]
+report-spag: findings/github-token.md:23:3: warning: The canonical dictionary spelling is `GitHub`. [spag/OrthographicConsistency]
+report-spag: findings/weak-password.md:3:13: warning: Did you mean to spell `pasword` this way? [spag/SpellCheck]
+report-spag: findings/weak-password.md:21:3: warning: Did you mean to spell `pasword` this way? [spag/SpellCheck]
+report-spag: findings/weak-password.md:21:17: warning: Did you mean to spell `screan` this way? [spag/SpellCheck]
+report-style: findings/github-token.md:3:8: warning: Use 'GitHub' instead of 'Github'. [style/report.Products]
+report-style: findings/github-token.md:3:8: warning: Use sentence case for the title 'Github Token Exposed In Build Logs'. [style/report.Title]
+report-style: findings/github-token.md:11:12: warning: Use 'penetration test' instead of 'pen test'. [style/report.Terms]
+report-style: findings/github-token.md:11:32: warning: Use 'GitHub' instead of 'Github'. [style/report.Products]
+report-style: findings/github-token.md:12:1: warning: Use 'JavaScript' instead of 'Javascript'. [style/report.Products]
+report-style: findings/github-token.md:12:27: warning: Use 'SQL injection' instead of 'SQLi' in prose. [style/report.SQLi]
+report-style: findings/github-token.md:19:2: warning: Say what the link is instead of 'click here'. [style/report.ClickHere]
+report-style: findings/github-token.md:21:4: warning: Use sentence case for the heading 'Proof of Concept'. [style/report.Headings]
+report-style: findings/github-token.md:23:3: warning: Use 'GitHub' instead of 'Github'. [style/report.Products]
+report-style: pages/P-001-executive-summary.md:7:38: warning: 'very unique' is absolute: drop the qualifier. [style/report.Absolutes]
 --- report
 --- out
