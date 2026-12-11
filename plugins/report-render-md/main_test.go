@@ -3,6 +3,8 @@ package main
 import (
 	"bytes"
 	"context"
+	"errors"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -142,4 +144,121 @@ func TestBody(t *testing.T) {
 	if got := targets([]sdk.Target{{Scope: "S-1", Row: &sdk.ScopeRow{Host: "10.0.0.5", Port: 443}}, {Scope: "S-2", Host: "10.0.1.7", Row: &sdk.ScopeRow{Host: "10.0.1.0/24"}, Protocol: "udp"}}); got != "10.0.0.5:443, 10.0.1.7/udp" {
 		t.Errorf("targets %q", got)
 	}
+}
+
+// oldExport plants a previous export and a file --force must leave alone.
+func oldExport(t *testing.T) string {
+	t.Helper()
+	out := filepath.Join(t.TempDir(), "out")
+	if err := os.MkdirAll(filepath.Join(out, "evidence"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for name, data := range map[string]string{
+		"report.md":        "old report",
+		"evidence/old.txt": "old evidence",
+		"keep.txt":         "keep me",
+	} {
+		if err := os.WriteFile(filepath.Join(out, filepath.FromSlash(name)), []byte(data), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return out
+}
+
+func exportFiles(t *testing.T, out string) map[string]string {
+	t.Helper()
+	got := map[string]string{}
+	for _, name := range []string{"report.md", "evidence/old.txt", "keep.txt"} {
+		b, err := os.ReadFile(filepath.Join(out, filepath.FromSlash(name)))
+		if err == nil {
+			got[name] = string(b)
+		} else if !errors.Is(err, fs.ErrNotExist) {
+			t.Fatal(err)
+		}
+	}
+	return got
+}
+
+func noTemporaryExport(t *testing.T, out string) {
+	t.Helper()
+	matches, err := filepath.Glob(filepath.Join(filepath.Dir(out), "."+filepath.Base(out)+".*"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, m := range matches {
+		t.Errorf("left behind: %s", m)
+	}
+}
+
+// --force replaces a previous export only after the new one is complete: a
+// write failure leaves the old report.md and evidence/ intact, and the
+// destination keeps files it didn't write.
+func TestForceWriteFailureLeavesTheOldExport(t *testing.T) {
+	out := oldExport(t)
+	defer func(old func(string, []byte, fs.FileMode) error) { writeFile = old }(writeFile)
+	writeFile = func(name string, data []byte, perm fs.FileMode) error {
+		if strings.HasSuffix(name, "report.md") {
+			return errors.New("no space left")
+		}
+		return os.WriteFile(name, data, perm)
+	}
+	if err := write(flags{out: out, force: true}, "# new", nil); err == nil || !strings.Contains(err.Error(), "no space left") {
+		t.Fatalf("got %v", err)
+	}
+	want := map[string]string{"report.md": "old report", "evidence/old.txt": "old evidence", "keep.txt": "keep me"}
+	if got := exportFiles(t, out); !mapsEqual(got, want) {
+		t.Errorf("old export changed: %v", got)
+	}
+	noTemporaryExport(t, out)
+}
+
+// A rename failure after the old export was moved aside puts it back.
+func TestForceRenameFailureRestoresTheOldExport(t *testing.T) {
+	out := oldExport(t)
+	defer func(old func(string, string) error) { renameFile = old }(renameFile)
+	failed := false
+	renameFile = func(from, to string) error {
+		if !failed && (strings.HasSuffix(to, filepath.Join("out", "report.md")) || strings.HasSuffix(to, filepath.Join("out", "evidence"))) {
+			failed = true
+			return errors.New("busy")
+		}
+		return os.Rename(from, to)
+	}
+	if err := write(flags{out: out, force: true}, "# new", nil); err == nil || !strings.Contains(err.Error(), "busy") {
+		t.Fatalf("got %v", err)
+	}
+	want := map[string]string{"report.md": "old report", "evidence/old.txt": "old evidence", "keep.txt": "keep me"}
+	if got := exportFiles(t, out); !mapsEqual(got, want) {
+		t.Errorf("old export changed: %v", got)
+	}
+	noTemporaryExport(t, out)
+}
+
+// --force swaps report.md and evidence/, keeps other files, and leaves no
+// temporary folder.
+func TestForceReplacesTheExport(t *testing.T) {
+	out := oldExport(t)
+	if err := write(flags{out: out, force: true}, "# new", nil); err != nil {
+		t.Fatal(err)
+	}
+	got := exportFiles(t, out)
+	if got["report.md"] != "# new" || got["keep.txt"] != "keep me" {
+		t.Errorf("got %v", got)
+	}
+	if _, ok := got["evidence/old.txt"]; ok {
+		t.Error("old evidence survived")
+	}
+	noTemporaryExport(t, out)
+}
+
+func mapsEqual(a, b map[string]string) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for k, v := range a {
+		if b[k] != v {
+			return false
+		}
+	}
+	return true
 }
