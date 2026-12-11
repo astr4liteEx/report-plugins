@@ -1,27 +1,22 @@
 #!/bin/sh
-# Everything CI runs, in order: the report (a sibling checkout when present,
-# else the pinned release), formatting, vet, unit tests, then the conformance
-# harness over every plugin and the chains.
+# Everything CI runs, in order: the sibling report checkout, formatting, vet,
+# unit tests, the shared chainkit conformance check, then this repo's
+# conformance harness over every plugin and the chains.
 # Usage: scripts/check.sh [-update]   (-update rewrites golden files)
 set -eu
 cd "$(dirname "$0")/.."
 
-pin() { sed -n "s/^$1: *\([^ #]*\).*/\1/p" versions; }
-report_pin=$(pin report)
 bin="$PWD/.cache/bin"
 mkdir -p "$bin"
 
-# report for the protocol tests. A sibling checkout is the current protocol and
-# must win over any cached or pinned binary; a standalone checkout installs
-# the pinned release instead.
-if [ -d ../report/cmd/report ]; then
-	echo "== building report from ../report"
-	go -C ../report build -o "$bin/report" ./cmd/report
-elif ! "$bin/report" version 2>/dev/null | grep -q "^report $report_pin\b" &&
-     ! "$bin/report" version --json 2>/dev/null | grep -q "\"version\":\"$report_pin\""; then
-	echo "== installing report $report_pin"
-	GOBIN="$bin" go install "github.com/astr4liteEx/report/cmd/report@$report_pin"
-fi
+# report for the protocol tests. This project is checkout-only: the sibling
+# report checkout is the supported build, never a published `go install`.
+[ -d ../report/cmd/report ] || {
+	echo "check.sh: checkout report beside report-plugins (no go install path)" >&2
+	exit 2
+}
+echo "== building report from ../report"
+go -C ../report build -o "$bin/report" ./cmd/report
 export REPORT_BIN="$bin/report"
 
 # The pinned backends, once report-plugins-setup exists to fetch them.
@@ -43,6 +38,14 @@ go vet ./...
 
 echo "== go test"
 go test ./...
+
+echo "== shared conformance"
+runner=${CHAINKIT_CONFORMANCE:-../chainkit/conformance/conformance.py}
+[ -f "$runner" ] || { echo "chainkit conformance runner not found; set CHAINKIT_CONFORMANCE" >&2; exit 2; }
+shared=$(mktemp -d)
+trap 'rm -rf "$shared"' EXIT
+go build -o "$shared/report-lint" ./plugins/report-lint
+python3 "$runner" "$shared/report-lint" --spec "${runner%/*}/specs/report-plugins-lint.json" --allow-blocked
 
 echo "== conformance"
 go run ./conformance "$@"

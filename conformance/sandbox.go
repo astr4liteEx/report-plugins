@@ -158,6 +158,21 @@ func (s *Sandbox) Run(c Cmd) (Exec, error) {
 	return e, nil
 }
 
+// stripTrust removes report's shared trust warning from a captured run. The
+// warning is report's policy text, not a plugin or chain's output, so golden
+// files should not change whenever the wording moves.
+func stripTrust(e Exec) Exec {
+	lines := strings.SplitAfter(string(e.Stderr), "\n")
+	e.Stderr = e.Stderr[:0]
+	for _, line := range lines {
+		if strings.HasPrefix(line, "report: warning: ") && strings.Contains(line, "trusted code") {
+			continue
+		}
+		e.Stderr = append(e.Stderr, []byte(line)...)
+	}
+	return e
+}
+
 // RunTerminal runs c with stdout and stderr on a pseudo-terminal, as a
 // person runs it, through script(1), and returns what the terminal showed.
 // ok is false when script isn't available.

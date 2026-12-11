@@ -267,7 +267,14 @@ func (h *Harness) runChain(r *Result, name string, steps []step, run ChainRun) {
 		}
 		fmt.Fprintf(bytesWriter{&all.Stdout}, "── step %d/%d: %s\n", i+1, len(steps), s.Run)
 		all.Stdout = append(all.Stdout, e.Stdout...)
-		all.Stderr = append(all.Stderr, e.Stderr...)
+		// The shared trust warning is report's, not the chain's output. It
+		// would otherwise change every golden whenever the wording moved.
+		for line := range strings.Lines(string(e.Stderr)) {
+			if strings.HasPrefix(line, "report: warning: ") && strings.Contains(line, "trusted code") {
+				continue
+			}
+			all.Stderr = append(all.Stderr, []byte(line)...)
+		}
 		if e.Code != 0 && !s.AllowFailure {
 			code = e.Code
 			break
