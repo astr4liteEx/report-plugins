@@ -13,6 +13,10 @@ import (
 //go:embed versions
 var versionsFile []byte
 
+// BuildVersion is stamped by the shared release script. A snapshot archive
+// reports "snapshot"; a source/checkout build keeps the versions file's pin.
+var BuildVersion = ""
+
 // Versions is the versions file: every pinned version in the repo.
 type Versions struct {
 	// Repo is this repo's release, as every plugin's --describe reports it.
@@ -27,6 +31,9 @@ func Pins() Versions {
 	v, err := ParseVersions(versionsFile)
 	if err != nil {
 		panic(err)
+	}
+	if BuildVersion != "" {
+		v.Repo = BuildVersion
 	}
 	return v
 }

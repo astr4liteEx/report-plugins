@@ -26,18 +26,15 @@ report keeps a penetration test report as a plain folder of Markdown findings an
 
 You need a current [report](https://github.com/astr4liteEx/report) (report kind schema 3, report format 2; the plugins declare the exact kinds they depend on). A newer report that changes a required kind hides these plugins from `report help` until a release here supports it; running one still warns and continues, and `report check` reports an incompatible expected checker as an error.
 
-**From a release:** download `report-plugins_<version>_linux_<arch>.tar.gz` (`amd64` or `arm64`), check it against `SHA256SUMS`, and put the `report-*` programs on your `PATH`:
+**From a local archive:** build `report-plugins_<version>_linux_<arch>.tar.gz`
+(`amd64` or `arm64`) and `SHA256SUMS` with `scripts/release.sh --snapshot`, then
+put the `report-*` programs on your `PATH`. Nothing is tagged or published in
+the checkout-only phase:
 
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS
 tar xzf report-plugins_v0.1.0_linux_amd64.tar.gz
 install report-plugins_v0.1.0_linux_amd64/report-* ~/.local/bin/
-```
-
-**With [gah](https://github.com/get-gah/gah):** installs every plugin from the latest release to `~/.local/bin`:
-
-```sh
-gah install astr4liteEx/report-plugins --unattended
 ```
 
 **From a workspace** (Go 1.27): this module builds only with sibling checkouts of `report`, `report/sdk`, `prosecheck` and `chainkit`; its `go.mod` has relative `replace` lines and its `go.work` names those folders. The module is not published for a self-contained `go install` outside that workspace. In that workspace, `scripts/install.sh` builds every plugin into `~/.local/bin`, or `$PREFIX/bin`, or a folder you pass. Name plugins after the folder to install only those:
@@ -47,7 +44,8 @@ scripts/install.sh
 scripts/install.sh ~/bin lint spag
 ```
 
-For everyone else, use the release archive above.
+There is no published module, `go install` path or release archive URL yet;
+this project is checkout-only until a named external consumer needs one.
 
 **Then fetch the backends and install the chains:**
 

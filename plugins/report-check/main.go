@@ -331,7 +331,9 @@ func runAll(ctx context.Context, jobs []*job, timeout time.Duration) {
 				j.failed = err.Error()
 			}
 			if j.failed == "" && j.code >= problems.ExitUsage {
-				why := firstLine(j.stderr)
+				// report may warn about trust before the checker's own line;
+				// the last non-empty line is the checker's reason.
+				why := lastLine(j.stderr)
 				if why == "" {
 					why = "no reason given"
 				}
@@ -470,6 +472,16 @@ func source(root string, jobs []*job) problems.Source {
 		}
 		return string(line), true
 	}
+}
+
+func lastLine(b []byte) string {
+	var last string
+	for l := range strings.Lines(string(b)) {
+		if text := strings.TrimSpace(l); text != "" {
+			last = text
+		}
+	}
+	return last
 }
 
 func firstLine(b []byte) string {

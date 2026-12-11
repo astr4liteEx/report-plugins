@@ -81,7 +81,8 @@ func (h *Harness) run(p *Plugin, report string, stdin []byte, args []string, ext
 	if in != nil {
 		c.Stdin = in
 	}
-	return h.Box.Run(c)
+	e, err := h.Box.Run(c)
+	return stripTrust(e), err
 }
 
 // report runs the pinned report in report, with the plugins on PATH.
@@ -90,7 +91,8 @@ func (h *Harness) report(report string, args ...string) (Exec, error) {
 	if err != nil {
 		return Exec{}, err
 	}
-	return h.Box.Run(Cmd{Args: append([]string{"report"}, args...), Dir: report, Env: h.Box.Env(home, false)})
+	e, err := h.Box.Run(Cmd{Args: append([]string{"report"}, args...), Dir: report, Env: h.Box.Env(home, false)})
+	return stripTrust(e), err
 }
 
 // Check runs every check that applies to p.

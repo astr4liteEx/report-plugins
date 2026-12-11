@@ -55,7 +55,10 @@ bash "$archive/install.sh" --bin-dir "$tmp/archive-bin"
 for plugin in $plugins; do
 	[ -x "$tmp/archive-bin/$plugin" ] || { echo "archive is missing $plugin" >&2; exit 1; }
 done
-"$tmp/archive-bin/report-lint" --describe >/dev/null
+case $("$tmp/archive-bin/report-lint" --describe) in
+*'"version":"snapshot"'*) ;;
+*) echo "archive report-lint --describe does not report snapshot" >&2; exit 1 ;;
+esac
 
 # Keep the old positional bin directory and short plugin names working.
 scripts/install.sh "$tmp/source-bin" lint spag
@@ -66,3 +69,9 @@ if [ -e "$tmp/source-bin/report-check" ]; then
 	echo "source install ignored the plugin selection" >&2
 	exit 1
 fi
+source_version=$("$tmp/source-bin/report-lint" --describe | sed -n 's/.*"version":"\([^"]*\)".*/\1/p')
+[ -n "$source_version" ] || { echo "source report-lint has no version" >&2; exit 1; }
+case $("$tmp/source-bin/report-spag" --describe) in
+*'"version":"'"$source_version"'"'*) ;;
+*) echo "source plugins report different versions" >&2; exit 1 ;;
+esac
