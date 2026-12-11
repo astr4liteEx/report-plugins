@@ -9,5 +9,9 @@ jobs:
     with:
       chainkit-repository: astr4liteEx/chainkit
       chainkit-ref: rebuild
+      report-repository: astr4liteEx/report
+      report-ref: rebuild
+      prosecheck-repository: astr4liteEx/prosecheck
+      prosecheck-ref: rebuild
     secrets:
       chainkit-read-token: ${{ secrets.CHAINKIT_READ_TOKEN }}
