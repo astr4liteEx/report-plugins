@@ -14,7 +14,7 @@ report-style writes Vale's whole config for each run, so a `.vale.ini` in the re
 report plugins-setup backends
 ```
 
-This (or `prosecheck setup`, which is the same) downloads Vale, checks its sha256 against the pin, and installs it in `~/.local/share/prosecheck/backends/vale-3.27.0/`. report-style looks for it in `$THEMIS_BACKENDS`, then that folder, then `PATH`. A Vale from `PATH` whose version differs from the pin gives a warning on stderr.
+This (or `prosecheck setup`, which is the same) downloads Vale, checks its sha256 against the pin, and installs it in `~/.local/share/prosecheck/backends/vale-3.27.0/`. report-style looks for it in `$PROSECHECK_BACKENDS`, then that folder, then `PATH`. A Vale from `PATH` whose version differs from the pin gives a `style/backendVersion` warning problem naming its path and version; `--strict` fails on it.
 
 ## Usage
 

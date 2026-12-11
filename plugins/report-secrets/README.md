@@ -26,7 +26,7 @@ The files are copied to a throwaway folder and scanned there, so a `.gitleaksign
 report plugins-setup backends
 ```
 
-This (or `prosecheck setup`, which is the same) downloads betterleaks, checks its sha256 against the pin, and installs it in `~/.local/share/prosecheck/backends/betterleaks-1.10.1/`. report-secrets looks for it in `$THEMIS_BACKENDS`, then that folder, then `PATH`. A betterleaks from `PATH` whose version differs from the pin gives a warning on stderr.
+This (or `prosecheck setup`, which is the same) downloads betterleaks, checks its sha256 against the pin, and installs it in `~/.local/share/prosecheck/backends/betterleaks-1.10.1/`. report-secrets looks for it in `$PROSECHECK_BACKENDS`, then that folder, then `PATH`. A betterleaks from `PATH` whose version differs from the pin gives a `secrets/backendVersion` warning problem naming its path and version; `--strict` fails on it.
 
 ## Usage
 

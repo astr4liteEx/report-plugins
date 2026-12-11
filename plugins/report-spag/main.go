@@ -151,9 +151,7 @@ func run(ctx context.Context, d sdk.Description, args []string, stdout, stderr i
 	if err != nil {
 		return out.Fail("%v", err)
 	}
-	if w := harper.CheckVersion(ctx, "--version"); w != "" {
-		out.Notice("%s", w)
-	}
+	checker.BackendVersion(ctx, out, command, harper, "--version")
 
 	root, err := reportcli.Root(ctx)
 	if err != nil {

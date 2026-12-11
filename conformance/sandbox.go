@@ -27,7 +27,7 @@ type Sandbox struct {
 	// Fixture is testdata/report; each run gets a fresh copy.
 	Fixture string
 	// Backends holds a link to each pinned backend found on this machine,
-	// given to plugins as THEMIS_BACKENDS.
+	// given to plugins as PROSECHECK_BACKENDS.
 	Backends string
 	// Found are the backends linked there, by name.
 	Found map[string]string
@@ -65,7 +65,7 @@ func newSandbox(dir, report, fixture string) (*Sandbox, error) {
 
 // Env is the scrubbed environment for a run, with home as HOME, plus extra:
 // PATH holds the plugins, report and the system folders, and the pinned
-// backends come through THEMIS_BACKENDS, which hideBackends leaves
+// backends come through PROSECHECK_BACKENDS, which hideBackends leaves
 // out.
 func (s *Sandbox) Env(home string, hideBackends bool, extra ...string) []string {
 	env := []string{

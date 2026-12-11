@@ -34,6 +34,7 @@ import (
 	"github.com/astr4liteEx/prosecheck/secrets"
 
 	reportplugins "github.com/astr4liteEx/report-plugins"
+	"github.com/astr4liteEx/report-plugins/internal/checker"
 	"github.com/astr4liteEx/report-plugins/internal/problems"
 	"github.com/astr4liteEx/report-plugins/internal/settings"
 )
@@ -180,9 +181,7 @@ func run(ctx context.Context, d sdk.Description, args []string, stdin io.Reader,
 	if err != nil {
 		return out.Fail("%v", err)
 	}
-	if w := r.bl.CheckVersion(ctx, "version"); w != "" {
-		out.Notice("%s", w)
-	}
+	checker.BackendVersion(ctx, out, command, r.bl, "version")
 
 	for rec, err := range sdk.Records(stdin) {
 		if le, ok := errors.AsType[*sdk.LineError](err); ok {

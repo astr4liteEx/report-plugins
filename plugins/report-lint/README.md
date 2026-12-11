@@ -14,7 +14,7 @@ report-lint always gives rumdl its own config, so a `.rumdl.toml` in the report 
 report plugins-setup backends
 ```
 
-This (or `prosecheck setup`, which is the same) downloads rumdl, checks its sha256 against the pin, and installs it in `~/.local/share/prosecheck/backends/rumdl-0.3.5/`. report-lint looks for rumdl in `$THEMIS_BACKENDS`, then that folder, then `PATH`. A rumdl from `PATH` whose version differs from the pin gives a warning on stderr.
+This (or `prosecheck setup`, which is the same) downloads rumdl, checks its sha256 against the pin, and installs it in `~/.local/share/prosecheck/backends/rumdl-0.3.5/`. report-lint looks for rumdl in `$PROSECHECK_BACKENDS`, then that folder, then `PATH`. A rumdl from `PATH` whose version differs from the pin gives a `lint/backendVersion` warning problem naming its path and version; `--strict` fails on it.
 
 ## Usage
 

@@ -16,12 +16,12 @@ It picks the build for the running OS and arch: linux or darwin, amd64 or arm64.
 
 ## Chains
 
-`chains` writes `~/.config/report-tui/chains.d/report-plugins.yaml` (under `$XDG_CONFIG_HOME` when set), replacing the whole file. It never touches report-tui's `config.yaml`, so a chain you define there with the same name keeps precedence. See [the chains](../../chains/README.md).
+`chains` writes `~/.config/report-tui/chains.d/report-plugins.yaml` (under `$XDG_CONFIG_HOME` when set), replacing the whole file. It never touches report-tui's `config.yaml`, so a chain you define there with the same name keeps precedence. The installed pack is `format: 1` and requires report-tui `>=0.3.0 <1.0.0`. If `report-tui` is on `PATH`, setup checks the installed file with `report-tui --check-chain-pack`; a pack that report-tui would drop is reported on stderr, and the file is left in place for a newer report-tui. See [the chains](../../chains/README.md).
 
 ## Exit codes
 
 | Code | Meaning |
 | --- | --- |
-| 0 | Installed |
+| 0 | Installed (a warning may say an installed chain pack is unusable with the report-tui on `PATH`) |
 | 2 | Usage error: an argument other than `backends` or `chains` |
 | 3 | A download, checksum or write failed, or no build for this platform |

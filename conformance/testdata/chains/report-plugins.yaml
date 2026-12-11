@@ -1,5 +1,8 @@
 # Fake chains for the harness's tests: check-fake-page passes; the rest each
 # break one rule.
+format: 1
+requires:
+  report_tui: ">=0.3.0 <1.0.0"
 chains:
   check-fake-page:
     description: Check the selected page with fakecheck

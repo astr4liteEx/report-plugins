@@ -86,9 +86,7 @@ func run(ctx context.Context, d sdk.Description, args []string, stdout, stderr i
 	if err != nil {
 		return out.Fail("%v", err)
 	}
-	if w := rumdl.CheckVersion(ctx, "--version"); w != "" {
-		out.Notice("%s", w)
-	}
+	checker.BackendVersion(ctx, out, command, rumdl, "--version")
 
 	root, err := reportcli.Root(ctx)
 	if err != nil {

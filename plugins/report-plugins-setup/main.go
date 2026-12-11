@@ -9,13 +9,16 @@ import (
 	"context"
 	_ "embed"
 	"encoding/json/v2"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/astr4liteEx/report/sdk"
@@ -71,6 +74,9 @@ func run(ctx context.Context, d sdk.Description, client *http.Client, pins prose
 			return out.Fail("%v", err)
 		}
 		fmt.Fprintf(stdout, "chains: installed at %s\n", path)
+		if why := verifyChains(ctx, path); why != "" {
+			out.Notice("chains: installed, but report-tui won't read the pack: %s", why)
+		}
 	}
 	return problems.ExitOK
 }
@@ -119,6 +125,31 @@ func installChains(version string, chains []byte) (string, error) {
 		return "", err
 	}
 	return path, nil
+}
+
+// verifyChains asks report-tui, when it is installed, to read the installed
+// pack the way it will at startup. Exit 1 is the documented "pack not usable";
+// exit 2 means an older report-tui without --check-chain-pack, which is left to
+// its startup reader. The file stays installed: a newer report-tui may read it,
+// and a warning is more useful than deleting the user's pack.
+func verifyChains(ctx context.Context, path string) string {
+	bin, err := exec.LookPath("report-tui")
+	if err != nil {
+		return ""
+	}
+	out, err := exec.CommandContext(ctx, bin, "--check-chain-pack", path).CombinedOutput()
+	if err == nil {
+		return ""
+	}
+	var ee *exec.ExitError
+	if !errors.As(err, &ee) || ee.ExitCode() != 1 {
+		return ""
+	}
+	why := strings.TrimSpace(string(out))
+	if why == "" {
+		why = "the pack isn't usable"
+	}
+	return why
 }
 
 // backends installs every pinned backend for this OS and arch, in name order.
