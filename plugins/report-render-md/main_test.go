@@ -102,6 +102,44 @@ func TestStopsAtError(t *testing.T) {
 	}
 }
 
+// It reads problem records to find upstream errors, so problem is part of
+// its declared input, not an undeclared accident.
+func TestDescribeRequiresProblemKind(t *testing.T) {
+	d := description()
+	if d.Requires == nil {
+		t.Fatal("no requires")
+	}
+	r, ok := d.Requires.SchemaVersions[sdk.KindProblem]
+	if !ok || r.Min != 1 || r.Max != 1 {
+		t.Errorf("problem requires %+v, present %v", r, ok)
+	}
+}
+
+// assemble may follow its report record with warning problems, and a hand
+// pipeline may put one before it. A renderer reads every record, takes the
+// report wherever it is, passes the warnings on, and never treats one as the
+// report record.
+func TestWarningProblemsAreTolerated(t *testing.T) {
+	in := assemble(t, nil)
+	warning := `{"kind":"problem","path":"-","rule":"conformance","level":"warning","message":"assembly warning","command":"assemble"}`
+	for _, tc := range []struct{ name, stream string }{
+		{"before", warning + "\n" + string(in)},
+		{"after", string(in) + warning + "\n"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			out := filepath.Join(t.TempDir(), "out")
+			var o, e bytes.Buffer
+			code := run(context.Background(), description(), []string{"--out", out}, strings.NewReader(tc.stream), &o, &e)
+			if code != 0 || !strings.Contains(o.String(), warning) {
+				t.Errorf("exit %d, stdout %q, stderr %q", code, o.String(), e.String())
+			}
+			if _, err := os.Stat(filepath.Join(out, "report.md")); err != nil {
+				t.Errorf("no report.md: %v", err)
+			}
+		})
+	}
+}
+
 // Every malformed line is reported, not only the first, and nothing is
 // rendered.
 func TestReportsEveryMalformedLine(t *testing.T) {

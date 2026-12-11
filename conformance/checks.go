@@ -782,6 +782,26 @@ func (h *Harness) recordsIn(p *Plugin, r *Result) {
 		r.check("stream/stop-at-error", err == nil && e.Code == 1, "an error-level problem on stdin: exit %d, want 1", e.Code)
 		r.check("stream/stop-passes-problem", bytes.Contains(e.Stdout, planted), "the error-level problem isn't passed on unchanged")
 		r.check("stream/stop-writes-nothing", before.Diff(after) == "" && len(outTree) == 0, "it wrote despite the error: report %q, out %d files", before.Diff(after), len(outTree))
+
+		// assemble is total: warning problems may follow the report record (or
+		// sit before it in a hand pipeline). A renderer reads every record,
+		// takes the report one, and never treats a warning as the report record.
+		warning := []byte(`{"kind":"problem","path":"-","rule":"conformance","level":"warning","message":"planted by the harness","command":"conformance"}`)
+		warnOut := filepath.Join(filepath.Dir(report), "out-warning")
+		warnArgs := args
+		if len(p.Spec.Runs) > 0 {
+			warnArgs = expand(p.Spec.Runs[0].Args, report, warnOut, filepath.Join(h.Root, "testdata"))
+		}
+		in := append(slices.Clone(warning), '\n')
+		in = append(in, base...)
+		in = append(in, '\n')
+		in = append(in, warning...)
+		in = append(in, '\n')
+		e, err = h.run(p, report, in, warnArgs)
+		rendered, _ := snapshot(warnOut)
+		r.check("stream/warning-tolerated", err == nil && e.Code == 0, "a warning problem on stdin: exit %d, want 0", e.Code)
+		r.check("stream/warning-passes", bytes.Contains(e.Stdout, warning), "the warning problem isn't passed on unchanged")
+		r.check("stream/warning-renders", len(rendered) > 0, "a warning problem stopped the renderer from writing --out")
 		return
 	}
 	unknown := []byte(`{"kind":"x-conformance","keep":[1,{"b":2,"a":1}],"note":"unknown members survive"}`)

@@ -3,9 +3,11 @@
 // <dir>/report.md and the evidence it shows in <dir>/evidence/.
 //
 // It is a renderer: it reads the report record, writes only --out, never
-// changes the report, and prints nothing on stdout. On an error problem in
-// its input (report assemble found the report broken) it writes nothing,
-// passes the problem on and exits 1. The layout is fixed and lint clean:
+// changes the report, and prints only the problems it passes on. Warning
+// problems from report assemble may come before or after the report record;
+// they pass through and change nothing. On an error problem in its input
+// (report assemble --check refused the report) it writes nothing, passes the
+// problem on and exits 1. The layout is fixed and lint clean:
 // a summary, then the pages and findings in the report's order. It works
 // the same after report redact.
 package main
