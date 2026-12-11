@@ -27,7 +27,7 @@ Both exports ask for `OUT`, a folder **outside** the report (`~/share/acme`, `..
 
 `x-check.checkers` narrows only `report check` and the gate. report-tui's `c` runs every checker itself and is narrowed by `checkers:` in report-tui's own `config.yaml`.
 
-A gate holds only on the path that runs it. `report assemble | report render-md` typed by hand skips it, and report doesn't enforce plugins. In CI, run `report check` before rendering.
+A gate holds only on the path that runs it. `report assemble | report render-md` typed by hand skips it, and report doesn't enforce plugins. In CI, run `report check` before rendering. For a hand pipeline, `report assemble --check | report render-md` refuses an error-level report: assemble prints no report record, so the renderer writes nothing and exits 1.
 
 ## Changing a chain or binding a key
 

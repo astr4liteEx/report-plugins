@@ -8,7 +8,7 @@ report assemble | report redact --out ./masked | report render-md --out ./share
 pandoc share/report.md --resource-path share -o report.pdf
 ```
 
-It is a renderer: it reads the `report` record `report assemble` prints, writes only `--out`, never changes the report, and prints nothing on stdout. The export chains use it by default.
+It is a renderer: it reads the `report` record `report assemble` prints, writes only `--out`, never changes the report, and prints no document on stdout, only the problem records it passes on. The export chains use it by default.
 
 ## Usage
 
@@ -40,7 +40,7 @@ Every file a finding or page lists or links is copied to `evidence/` under its o
 
 Nothing on stdout. stderr gets one line, `report-render-md: wrote share/report.md: 6 findings, 1 page, 5 evidence files`, plus any missing files.
 
-If the input holds an error-level problem, `report assemble` found the report broken. report-render-md then passes that problem on to stdout, writes nothing and exits 1. Warning problems after the report record are ignored. A write that fails leaves `--out` as it was.
+If the input holds an error-level problem, the report is broken. report-render-md then passes that problem on to stdout, writes nothing and exits 1. Warning problems, before or after the report record, are passed on unchanged and not rendered: `report assemble` appends them for what it left out. A write that fails leaves `--out` as it was.
 
 ## Exit codes
 

@@ -49,6 +49,28 @@ func TestTermsSetting(t *testing.T) {
 	}
 }
 
+// A warning problem in an assembled stream is passed through untouched, not
+// treated as the report record. A hand pipeline may put it before the report.
+func TestWarningProblemsPassThrough(t *testing.T) {
+	report := reporttest.ReportBin(t)
+	reporttest.Backend(t, leaks.Backend)
+	root := reporttest.Report(t)
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	cmd := exec.Command(report, "assemble")
+	cmd.Dir = root
+	in, err := cmd.Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	warning := `{"kind":"problem","path":"-","rule":"conformance","level":"warning","message":"assembly warning","command":"assemble"}`
+	var stdout, stderr bytes.Buffer
+	code := run(context.Background(), description(), []string{"--out", t.TempDir()},
+		bytes.NewReader(append([]byte(warning+"\n"), in...)), &stdout, &stderr)
+	if code != 0 || !strings.HasPrefix(stdout.String(), warning+"\n") || !strings.Contains(stdout.String(), `"kind":"report"`) {
+		t.Errorf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+	}
+}
+
 func TestOutInsideReport(t *testing.T) {
 	code, _, stderr, root := redactRun(t, "", "--out", "redacted")
 	if code != 2 || !strings.Contains(stderr, "is inside the report") {

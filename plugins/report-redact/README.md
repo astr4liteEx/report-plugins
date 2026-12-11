@@ -67,7 +67,7 @@ x-redact:
 
 ## Output
 
-stdout is the masked `report` record, then every other record as it came, problems included, so a renderer downstream still stops on an error problem from assemble. The record's members come out in sorted order. stderr gets one summary line:
+stdout is the masked `report` record, then every other record as it came, problems and assemble's warnings included, so a renderer downstream still stops on an error problem from assemble. The record's members come out in sorted order. stderr gets one summary line:
 
 ```text
 report-redact: masked 6 secrets (3 in evidence), 5 terms, 12 hosts; 4 files not checked, passed on (images and other files report-redact can't read); masked evidence in ./redacted
