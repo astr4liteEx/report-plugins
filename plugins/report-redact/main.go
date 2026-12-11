@@ -20,6 +20,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -38,6 +39,13 @@ import (
 )
 
 const command = "redact"
+
+// writeFile and renameFile are os.WriteFile and os.Rename, except in tests
+// that make one fail to prove a failed run leaves the old output intact.
+var (
+	writeFile  = os.WriteFile
+	renameFile = os.Rename
+)
 
 //go:embed describe.json
 var describeJSON []byte
@@ -411,8 +419,10 @@ func (r *redactor) report(raw []byte) int {
 			s.set(string(masked[i]))
 		}
 	}
-	// Changed evidence goes to the output folder, at its report path.
+	// Changed evidence goes to the output folder, at its report path. All of
+	// it is staged first, so a failure leaves the folder as it was.
 	moved := map[string]string{}
+	var files []maskedFile
 	for j, d := range got.Docs {
 		i := len(slots) + j
 		if bytes.Equal(masked[i], texts[i]) {
@@ -423,14 +433,13 @@ func (r *redactor) report(raw []byte) int {
 				return r.out.Fail("%v", err)
 			}
 		}
-		dest := filepath.Join(r.outDir, filepath.FromSlash(d.Path))
-		if err := os.MkdirAll(filepath.Dir(dest), 0o755); err != nil {
-			return r.out.Fail("%v", err)
-		}
-		if err := os.WriteFile(dest, masked[i], 0o644); err != nil {
-			return r.out.Fail("%v", err)
-		}
-		moved[fileOf[d.Path]] = dest
+		files = append(files, maskedFile{path: d.Path, data: masked[i]})
+	}
+	if err := writeMasked(r.outDir, files); err != nil {
+		return r.out.Fail("%v", err)
+	}
+	for _, f := range files {
+		moved[fileOf[f.path]] = filepath.Join(r.outDir, filepath.FromSlash(f.path))
 	}
 	r.relink(m, slots, as, moved)
 	if r.dropImages {
@@ -450,6 +459,191 @@ func (r *redactor) report(raw []byte) int {
 	}
 	r.out.Notice("%s", r.summary(changes, len(slots), got.Images, where))
 	return -1
+}
+
+// maskedFile is one changed evidence file, at its report path.
+type maskedFile struct {
+	path string // slash-separated, relative to the report and --out
+	data []byte
+}
+
+// writeMasked puts the changed evidence under outDir. It writes and syncs
+// every file in a sibling temporary folder first, then moves them into
+// outDir, keeping the files they replace aside until the move completes. A
+// failure leaves outDir as it was.
+func writeMasked(outDir string, files []maskedFile) error {
+	if len(files) == 0 {
+		return nil
+	}
+	out, err := filepath.Abs(outDir)
+	if err != nil {
+		return err
+	}
+	parent := filepath.Dir(out)
+	if err := os.MkdirAll(parent, 0o755); err != nil {
+		return err
+	}
+	stage, err := os.MkdirTemp(parent, "."+filepath.Base(out)+".new-*")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(stage)
+	for _, f := range files {
+		dest := filepath.Join(stage, filepath.FromSlash(f.path))
+		if err := os.MkdirAll(filepath.Dir(dest), 0o755); err != nil {
+			return err
+		}
+		if err := writeFile(dest, f.data, 0o644); err != nil {
+			return err
+		}
+	}
+	if err := syncTree(stage); err != nil {
+		return err
+	}
+	if err := moveMasked(stage, out, files); err != nil {
+		return err
+	}
+	return syncDir(parent)
+}
+
+// moveMasked moves the staged files into out. An absent out takes the whole
+// folder in one rename; an existing one keeps its other files and has only
+// the changed evidence replaced, with a rollback if a step fails.
+func moveMasked(stage, out string, files []maskedFile) error {
+	info, err := os.Stat(out)
+	switch {
+	case errors.Is(err, fs.ErrNotExist):
+		return renameFile(stage, out)
+	case err != nil:
+		return err
+	case !info.IsDir():
+		return fmt.Errorf("%s isn't a folder", out)
+	}
+	backup, err := os.MkdirTemp(filepath.Dir(out), "."+filepath.Base(out)+".old-*")
+	if err != nil {
+		return err
+	}
+	keepBackup := false
+	defer func() {
+		if !keepBackup {
+			os.RemoveAll(backup)
+		}
+	}()
+	var old, added, created []string
+	dirs := map[string]bool{}
+	rollback := func(cause error) error {
+		for i := len(added) - 1; i >= 0; i-- {
+			if err := os.Remove(filepath.Join(out, filepath.FromSlash(added[i]))); err != nil && !errors.Is(err, fs.ErrNotExist) {
+				keepBackup = true
+				return fmt.Errorf("%v (rollback: %v)", cause, err)
+			}
+		}
+		for i := len(old) - 1; i >= 0; i-- {
+			from := filepath.Join(backup, filepath.FromSlash(old[i]))
+			if err := renameFile(from, filepath.Join(out, filepath.FromSlash(old[i]))); err != nil {
+				keepBackup = true
+				return fmt.Errorf("%v (rollback: %v)", cause, err)
+			}
+		}
+		for i := len(created) - 1; i >= 0; i-- {
+			os.Remove(created[i]) // removes only folders the move made empty
+		}
+		return cause
+	}
+	for _, f := range files {
+		rel := filepath.FromSlash(f.path)
+		dest := filepath.Join(out, rel)
+		if _, err := os.Lstat(dest); err == nil {
+			to := filepath.Join(backup, rel)
+			if err := os.MkdirAll(filepath.Dir(to), 0o755); err != nil {
+				return rollback(err)
+			}
+			if err := renameFile(dest, to); err != nil {
+				return rollback(err)
+			}
+			old = append(old, f.path)
+		} else if !errors.Is(err, fs.ErrNotExist) {
+			return rollback(err)
+		}
+		if err := mkdirTracked(out, filepath.Dir(dest), &created); err != nil {
+			return rollback(err)
+		}
+		if err := renameFile(filepath.Join(stage, rel), dest); err != nil {
+			return rollback(err)
+		}
+		added = append(added, f.path)
+		dirs[filepath.Dir(dest)] = true
+	}
+	for d := range dirs {
+		if err := syncDir(d); err != nil {
+			return rollback(err)
+		}
+	}
+	if err := syncDir(out); err != nil {
+		return rollback(err)
+	}
+	return nil
+}
+
+// mkdirTracked makes dir and records the folders it had to create, so a
+// rollback can remove them again.
+func mkdirTracked(root, dir string, created *[]string) error {
+	var missing []string
+	for p := dir; p != root && strings.HasPrefix(p, root+string(filepath.Separator)); p = filepath.Dir(p) {
+		if _, err := os.Stat(p); err == nil {
+			break
+		}
+		missing = append(missing, p)
+	}
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	*created = append(*created, missing...)
+	return nil
+}
+
+// syncTree syncs the files and then the folders under root, deepest last.
+func syncTree(root string) error {
+	var dirs []string
+	err := filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if d.IsDir() {
+			dirs = append(dirs, p)
+			return nil
+		}
+		f, err := os.Open(p)
+		if err != nil {
+			return err
+		}
+		if err := f.Sync(); err != nil && !errors.Is(err, os.ErrInvalid) {
+			f.Close()
+			return err
+		}
+		return f.Close()
+	})
+	if err != nil {
+		return err
+	}
+	for i := len(dirs) - 1; i >= 0; i-- {
+		if err := syncDir(dirs[i]); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func syncDir(dir string) error {
+	f, err := os.Open(dir)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	if err := f.Sync(); err != nil && !errors.Is(err, os.ErrInvalid) {
+		return err
+	}
+	return nil
 }
 
 // relink points assets and the links in section text at masked copies.

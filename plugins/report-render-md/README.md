@@ -16,7 +16,7 @@ It is a renderer: it reads the `report` record `report assemble` prints, writes 
 report render-md --out <dir> [--title <t>] [--client <c>] [--period <p>] [--author <a>] [--force] < report.jsonl
 ```
 
-- `--out <dir>` is required. It is never inside the report (exit 2). A folder that already holds files is refused unless `--force`, which replaces the `report.md` and `evidence/` a previous run wrote and leaves anything else alone.
+- `--out <dir>` is required. It is never inside the report (exit 2). A folder that already holds files is refused unless `--force`, which replaces the `report.md` and `evidence/` a previous run wrote and leaves anything else alone. The new export is written and synced in a temporary folder beside `--out` first; `--force` replaces the old export only when the new one is complete, so a failed run leaves the previous export intact.
 - `--title` is the document title (default "Penetration test report"). `--client`, `--period` and `--author` add an engagement line, each only if given. `x-render-md.author` sets a default author, usually in the user config.
 
 ## Layout
@@ -40,7 +40,7 @@ Every file a finding or page lists or links is copied to `evidence/` under its o
 
 Nothing on stdout. stderr gets one line, `report-render-md: wrote share/report.md: 6 findings, 1 page, 5 evidence files`, plus any missing files.
 
-If the input holds an error-level problem, `report assemble` found the report broken. report-render-md then passes that problem on to stdout, writes nothing and exits 1. Warning problems after the report record are ignored.
+If the input holds an error-level problem, `report assemble` found the report broken. report-render-md then passes that problem on to stdout, writes nothing and exits 1. Warning problems after the report record are ignored. A write that fails leaves `--out` as it was.
 
 ## Exit codes
 

@@ -26,7 +26,7 @@ This (or `prosecheck setup`) installs betterleaks in `~/.local/share/prosecheck/
 report redact [--out <dir>] [--terms <file>] [--hosts] [--drop-images] [--dry-run] < report.jsonl
 ```
 
-- `--out <dir>` is where masked copies of text evidence go, at their report paths. Without it, a new temporary folder, named on stderr. It is never inside the report: report-redact refuses (exit 2).
+- `--out <dir>` is where masked copies of text evidence go, at their report paths. Without it, a new temporary folder, named on stderr. It is never inside the report: report-redact refuses (exit 2). Changed files are written and synced in a temporary folder beside `--out` first and only then moved into place; a failed run leaves the folder as it was, and files the run didn't change stay.
 - `--terms <file>` adds words to replace, one per line (`#` starts a comment), to those `x-redact.terms` sets. Each becomes `[CLIENT]`.
 - `--hosts` renames the scope's hosts and IPs, wherever they appear: `ip-1`, `host-1`, `net-1` for a range. A host name covers its subdomains, and any IP inside a scope range is renamed too. The same host has the same name everywhere in the report.
 - `--drop-images` leaves the images out: their assets, evidence entries and image links.

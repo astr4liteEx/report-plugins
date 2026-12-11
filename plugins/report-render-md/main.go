@@ -17,6 +17,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -196,31 +197,172 @@ func checkOut(out *problems.Out, f flags, r sdk.Report) int {
 	return -1
 }
 
-// write writes report.md and the evidence; with --force it first removes
-// the report.md and evidence/ a previous run left.
+// writeFile and renameFile are os.WriteFile and os.Rename, except in tests
+// that make one fail to prove a failed export leaves the previous one intact.
+var (
+	writeFile  = os.WriteFile
+	renameFile = os.Rename
+)
+
+// write builds the whole export in a temporary folder beside --out, syncs it,
+// and moves it into place only then. With --force the old report.md and
+// evidence/ are replaced after the new export is complete, never removed
+// first: a failure leaves the previous export and --out's other files as they
+// were.
 func write(f flags, doc string, files []evidence) error {
-	if f.force {
-		os.Remove(filepath.Join(f.out, "report.md"))
-		os.RemoveAll(filepath.Join(f.out, "evidence"))
+	out, err := filepath.Abs(f.out)
+	if err != nil {
+		return err
 	}
-	if len(files) > 0 {
-		if err := os.MkdirAll(filepath.Join(f.out, "evidence"), 0o755); err != nil {
-			return err
-		}
+	parent := filepath.Dir(out)
+	if err := os.MkdirAll(parent, 0o755); err != nil {
+		return err
 	}
+	stage, err := os.MkdirTemp(parent, "."+filepath.Base(out)+".new-*")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(stage)
+	if err := stageExport(stage, doc, files); err != nil {
+		return err
+	}
+	if err := moveExport(stage, out); err != nil {
+		return err
+	}
+	return syncDir(parent)
+}
+
+// stageExport writes report.md and the evidence into dir.
+func stageExport(dir, doc string, files []evidence) error {
 	for _, e := range files {
 		data, err := os.ReadFile(e.from)
 		if err != nil {
 			return err
 		}
-		if err := os.WriteFile(filepath.Join(f.out, filepath.FromSlash(e.to)), data, 0o644); err != nil {
+		dest := filepath.Join(dir, filepath.FromSlash(e.to))
+		if err := os.MkdirAll(filepath.Dir(dest), 0o755); err != nil {
+			return err
+		}
+		if err := writeFile(dest, data, 0o644); err != nil {
 			return err
 		}
 	}
-	if err := os.MkdirAll(f.out, 0o755); err != nil {
+	if err := writeFile(filepath.Join(dir, "report.md"), []byte(doc), 0o644); err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(f.out, "report.md"), []byte(doc), 0o644)
+	return syncTree(dir)
+}
+
+// moveExport puts the complete export at out. An absent out is one rename of
+// the whole folder; an existing one has only report.md and evidence/ swapped,
+// with the old entries kept aside until the new ones are in place, so --out's
+// other files stay.
+func moveExport(stage, out string) error {
+	info, err := os.Stat(out)
+	switch {
+	case errors.Is(err, fs.ErrNotExist):
+		return renameFile(stage, out)
+	case err != nil:
+		return err
+	case !info.IsDir():
+		return fmt.Errorf("%s isn't a folder", out)
+	}
+	backup, err := os.MkdirTemp(filepath.Dir(out), "."+filepath.Base(out)+".old-*")
+	if err != nil {
+		return err
+	}
+	keepBackup := false
+	defer func() {
+		if !keepBackup {
+			os.RemoveAll(backup)
+		}
+	}()
+	var old, added []string
+	rollback := func(cause error) error {
+		for _, n := range added {
+			if err := os.RemoveAll(filepath.Join(out, n)); err != nil {
+				keepBackup = true
+				return fmt.Errorf("%v (rollback: %v)", cause, err)
+			}
+		}
+		for _, n := range old {
+			if err := renameFile(filepath.Join(backup, n), filepath.Join(out, n)); err != nil {
+				keepBackup = true
+				return fmt.Errorf("%v (rollback: %v)", cause, err)
+			}
+		}
+		return cause
+	}
+	for _, n := range []string{"report.md", "evidence"} {
+		p := filepath.Join(out, n)
+		if _, err := os.Lstat(p); err == nil {
+			if err := renameFile(p, filepath.Join(backup, n)); err != nil {
+				return rollback(err)
+			}
+			old = append(old, n)
+		} else if !errors.Is(err, fs.ErrNotExist) {
+			return rollback(err)
+		}
+	}
+	for _, n := range []string{"report.md", "evidence"} {
+		p := filepath.Join(stage, n)
+		if _, err := os.Lstat(p); err == nil {
+			if err := renameFile(p, filepath.Join(out, n)); err != nil {
+				return rollback(err)
+			}
+			added = append(added, n)
+		} else if !errors.Is(err, fs.ErrNotExist) {
+			return rollback(err)
+		}
+	}
+	if err := syncDir(out); err != nil {
+		return rollback(err)
+	}
+	return nil
+}
+
+// syncTree syncs the files and then the folders under root, deepest last.
+func syncTree(root string) error {
+	var dirs []string
+	err := filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if d.IsDir() {
+			dirs = append(dirs, p)
+			return nil
+		}
+		f, err := os.Open(p)
+		if err != nil {
+			return err
+		}
+		if err := f.Sync(); err != nil && !errors.Is(err, os.ErrInvalid) {
+			f.Close()
+			return err
+		}
+		return f.Close()
+	})
+	if err != nil {
+		return err
+	}
+	for i := len(dirs) - 1; i >= 0; i-- {
+		if err := syncDir(dirs[i]); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func syncDir(dir string) error {
+	f, err := os.Open(dir)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	if err := f.Sync(); err != nil && !errors.Is(err, os.ErrInvalid) {
+		return err
+	}
+	return nil
 }
 
 // evidence is one file copied: from its absolute path to evidence/<name>.
