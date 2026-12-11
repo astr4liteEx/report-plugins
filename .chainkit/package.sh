@@ -2,9 +2,9 @@
 # Sourced by chainkit's shared release and install scripts.
 # shellcheck disable=SC2034
 package_name=report-plugins
-# report-plugins versions keep their v prefix.
+# Release archives and binaries use the version without a leading v.
 # shellcheck disable=SC2034
-package_strip_v=0
+package_strip_v=1
 # shellcheck disable=SC2034
 package_version_var=github.com/astr4liteEx/report-plugins.BuildVersion
 # Every plugin, listed explicitly so a missing or extra command is a review
