@@ -33,8 +33,8 @@ the checkout-only phase:
 
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS
-tar xzf report-plugins_v0.1.0_linux_amd64.tar.gz
-install report-plugins_v0.1.0_linux_amd64/report-* ~/.local/bin/
+tar xzf report-plugins_0.2.0_linux_amd64.tar.gz
+install report-plugins_0.2.0_linux_amd64/report-* ~/.local/bin/
 ```
 
 **From a workspace** (Go 1.27): this module builds only with sibling checkouts of `report`, `report/sdk`, `prosecheck` and `chainkit`; its `go.mod` has relative `replace` lines and its `go.work` names those folders. The module is not published for a self-contained `go install` outside that workspace. In that workspace, `scripts/install.sh` builds every plugin into `~/.local/bin`, or `$PREFIX/bin`, or a folder you pass. Name plugins after the folder to install only those:
