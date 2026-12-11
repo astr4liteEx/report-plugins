@@ -1,6 +1,6 @@
 # report-check
 
-`report check` runs `report validate` and every checker plugin on a report at once, and merges what they print into one result with one exit code. It is the gate the export chains use, and the command for CI:
+`report check` runs `report validate` and the expected checker plugins on a report at once, and merges what they print into one result with one exit code. By default the expected set is the four stock checkers, so a missing or incompatible one stops the gate instead of quietly shrinking it. It is the gate the export chains use, and the command for CI:
 
 ```sh
 report check            # the whole report
@@ -12,10 +12,16 @@ It finds no problems of its own about the report, so it declares no role. report
 
 ## Which checkers
 
-`report validate` always runs; it can't be skipped. Then every plugin `report help --json` lists with the `checker` role, except shadowed ones and those that don't fit this report (`incompatible`). Community checkers on `PATH` are included, as in report-tui. To narrow the set:
+`report validate` always runs; it can't be skipped. Then the gate runs the expected checker set. The default is the complete stock gate: `lint`, `spag`, `style` and `secrets`, all required.
 
-- `x-check.checkers: [lint, secrets]` in `report.yaml`, for the report. A name there that isn't installed is an error problem (`check/checkerMissing`), so a gate never passes quietly without it.
-- `--only lint,secrets` and `--skip style`, for the run. A name that isn't a checker is a usage error.
+- `x-check.checkers: [lint, secrets]` in `report.yaml` replaces the expected set for the report. Every name must be installed and compatible: a missing name is `check/checkerMissing`, and an installed one this report can't run is `check/checkerIncompatible`, both errors. `x-check.checkers: []` means "whatever compatible checkers are installed".
+- `--only lint,secrets` replaces the expected set for this run, and `--skip style` leaves a checker out. A name in `--only` or `--skip` that report doesn't know as a checker is a usage error. Skipping an expected checker weakens the gate, deliberately and visibly.
+
+Community checkers on `PATH` are included when they are in the expected set, or when an empty set asks for everything installed. report-tui's `c` runs every checker itself and is narrowed by report-tui's own `config.yaml`.
+
+### Independent reads, not a snapshot
+
+`report check` is not a snapshot. `report validate` and every checker read the report separately, in parallel, with no shared transaction and no report-wide revision to compare. A report edited during the run can therefore produce a mixed-state verdict. Run the gate on a quiet report, or rerun it after edits. The problems themselves carry each file's `rev`; that detects a stale file after the fact, not a mixed gate.
 
 ## Usage
 
@@ -40,14 +46,16 @@ report-check's own problems:
 | Rule | Level | When |
 | --- | --- | --- |
 | `check/checkerFailed` | error | A checker couldn't check: it exited 2 or 3, couldn't start, or ran past the timeout. The message names it and gives its first stderr line. |
-| `check/checkerMissing` | error | `x-check.checkers` names a checker that isn't installed. |
+| `check/checkerMissing` | error | The expected set names a checker that isn't installed, or isn't a checker. |
+| `check/checkerIncompatible` | error | The expected set names a checker whose declared record versions this report can't satisfy, or one a built-in command shadows. |
+| `check/noProblems` | warning | A checker exited 1 but printed no problem records, so its verdict is unknown. `--strict` fails on it. |
 | `check/badOutput` | warning | A checker printed lines that aren't records. They're left out, and the message counts them. |
 
 ## Settings
 
 ```yaml
 x-check:
-  checkers: [lint, spag, style, secrets]
+  checkers: [lint, spag, style, secrets]   # the default; [] means whatever is installed
   strict: false
   timeout: 5m
 ```
@@ -59,7 +67,7 @@ The worst result wins.
 | Code | Meaning |
 | --- | --- |
 | 0 | No errors (warnings don't count unless strict) |
-| 1 | An error problem from any command, or a warning under strict |
+| 1 | An error problem from any command (including a missing or incompatible expected checker), or a warning under strict |
 | 2 | Usage error (a bad flag, an unknown checker in `--only` or `--skip`) |
 | 3 | A checker couldn't check, or report-check couldn't run (no report, report failing) |
 

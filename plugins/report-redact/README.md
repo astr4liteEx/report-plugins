@@ -18,7 +18,7 @@ report-redact finds secrets with [betterleaks](https://github.com/betterleaks/be
 report plugins-setup backends
 ```
 
-This (or `prosecheck setup`) installs betterleaks in `~/.local/share/prosecheck/backends/betterleaks-1.10.1/`. report-redact looks for it in `$THEMIS_BACKENDS`, then that folder, then `PATH`.
+This (or `prosecheck setup`) installs betterleaks in `~/.local/share/prosecheck/backends/betterleaks-1.10.1/`. report-redact looks for it in `$PROSECHECK_BACKENDS`, then that folder, then `PATH`. A betterleaks from `PATH` whose version differs from the pin gives a `redact/backendVersion` warning problem naming its path and version in the output stream, so a downstream consumer can see what masked the report.
 
 ## Usage
 

@@ -4,11 +4,15 @@
 //
 // It finds no problems of its own about the report, so it declares no
 // role: a tool running every checker (report-tui's c) doesn't run it as well.
-// The checkers are those report help --json lists with the checker role, not
-// shadowed or incompatible, community ones included, narrowed by
-// x-check.checkers, then --only and --skip. Their records pass through
-// unchanged, validate's first and then by name; a checker that fails
-// doesn't stop the others. The exit code is the worst: 3 over 1 over 0.
+// The gate requires the four stock checkers unless x-check.checkers names the
+// expected set; --only replaces that set for one run, and --skip narrows what
+// runs. Community checkers are included when they are expected, or when an
+// explicit empty set says "whatever is installed". A named checker that is
+// missing, shadowed or incompatible is an error problem: the gate never passes
+// quietly without it. Their records pass through unchanged, validate's first
+// and then by name; a checker that fails doesn't stop the others. A checker
+// that exits 1 without printing a problem is a warning, which --strict fails.
+// The exit code is the worst: 3 over 1 over 0.
 package main
 
 import (
@@ -37,6 +41,10 @@ import (
 )
 
 const command = "check"
+
+// stock is the complete stock gate: these four checkers are required unless
+// x-check.checkers names another expected set.
+var stock = []string{"lint", "spag", "style", "secrets"}
 
 // defaultTimeout is how long one checker may run.
 const defaultTimeout = 5 * time.Minute
@@ -173,33 +181,56 @@ func run(ctx context.Context, d sdk.Description, args []string, stdout, stderr i
 		timeout = dur
 	}
 
-	installed, err := checkers(ctx)
+	all, installed, err := checkers(ctx)
 	if err != nil {
 		return out.Fail("%v", err)
 	}
 	for _, n := range append(slices.Clone(f.only), f.skip...) {
-		if !slices.Contains(installed, n) {
+		info, ok := all[n]
+		if !ok || !info.checker {
 			out.Notice("%s isn't a checker report knows (report help lists them: %s)\nusage: %s", n, strings.Join(installed, ", "), d.Usage)
 			return problems.ExitUsage
 		}
 	}
-	names := installed
-	if len(cfg.Checkers) > 0 {
-		names = nil
-		for _, n := range cfg.Checkers {
-			if !slices.Contains(installed, n) {
-				// A gate that quietly ran without it would pass a report
-				// it should have stopped.
-				out.Add(sdk.Problem{Rule: command + "/checkerMissing", Level: sdk.Error,
-					Message: fmt.Sprintf("x-check.checkers names %s, which isn't installed or isn't a checker (report help lists them)", n)})
-				continue
+	// expected is the set the gate requires. --only replaces it for the run;
+	// x-check.checkers replaces it for the report; otherwise the complete
+	// stock gate is required. An explicit empty list requires only whatever
+	// is installed.
+	var expected []string
+	from := "the complete stock gate"
+	switch {
+	case len(f.only) > 0:
+		expected, from = f.only, "--only"
+	case cfg.Checkers != nil && len(cfg.Checkers) == 0:
+		expected, from = installed, "x-check.checkers"
+	case cfg.Checkers != nil:
+		expected, from = cfg.Checkers, "x-check.checkers"
+	default:
+		expected = stock
+	}
+	names := make([]string, 0, len(expected))
+	seen := map[string]bool{}
+	var own []sdk.Problem
+	for _, n := range expected {
+		info, ok := all[n]
+		switch {
+		case !ok || !info.checker:
+			own = append(own, sdk.Problem{Rule: command + "/checkerMissing", Level: sdk.Error,
+				Message: fmt.Sprintf("%s needs %s, which isn't installed or isn't a checker (report help lists them)", from, n)})
+		case info.shadowed:
+			own = append(own, sdk.Problem{Rule: command + "/checkerIncompatible", Level: sdk.Error,
+				Message: fmt.Sprintf("%s needs %s, which a built-in command shadows", from, n)})
+		case !info.compatible:
+			own = append(own, sdk.Problem{Rule: command + "/checkerIncompatible", Level: sdk.Error,
+				Message: fmt.Sprintf("%s needs %s, which is installed but incompatible with this report; install a matching report-plugins release", from, n)})
+		default:
+			if !seen[n] {
+				seen[n] = true
+				names = append(names, n)
 			}
-			names = append(names, n)
 		}
 	}
-	names = slices.DeleteFunc(slices.Clone(names), func(n string) bool {
-		return (len(f.only) > 0 && !slices.Contains(f.only, n)) || slices.Contains(f.skip, n)
-	})
+	names = slices.DeleteFunc(names, func(n string) bool { return slices.Contains(f.skip, n) })
 	slices.Sort(names)
 
 	jobs := []*job{{name: "validate", args: append([]string{"validate"}, f.ids...)}}
@@ -219,6 +250,9 @@ func run(ctx context.Context, d sdk.Description, args []string, stdout, stderr i
 			failed = true
 		}
 	}
+	for _, p := range own {
+		out.Add(p)
+	}
 	code := out.Flush()
 	if failed {
 		return problems.ExitFailed
@@ -226,27 +260,48 @@ func run(ctx context.Context, d sdk.Description, args []string, stdout, stderr i
 	return code
 }
 
-// checkers are the checker plugins report knows, by name, never this one.
-func checkers(ctx context.Context) ([]string, error) {
-	res, err := sdk.Call(ctx, nil, "help", "--json")
+// checkerInfo is what report's help says about one extension command. A
+// checker that is installed but incompatible never appears in the default
+// help list, so the gate asks for --all to tell "missing" from "incompatible".
+type checkerInfo struct {
+	checker    bool
+	compatible bool
+	shadowed   bool
+}
+
+// checkers are every extension command report knows, by name, and the
+// compatible, non-shadowed checkers among them, sorted. report-check itself
+// is left out.
+func checkers(ctx context.Context) (map[string]checkerInfo, []string, error) {
+	res, err := sdk.Call(ctx, nil, "help", "--all", "--json")
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	if res.Code != 0 {
-		return nil, fmt.Errorf("report help --json failed (exit %d): %s", res.Code, strings.TrimSpace(res.Stderr))
+		return nil, nil, fmt.Errorf("report help --all --json failed (exit %d): %s", res.Code, strings.TrimSpace(res.Stderr))
 	}
-	var names []string
+	all := map[string]checkerInfo{}
+	var installed []string
 	for _, rec := range res.Records {
 		var c sdk.Command
 		if rec.Kind != "command" || json.Unmarshal(rec.Raw, &c) != nil {
 			continue
 		}
-		if c.Source == sdk.SourceExtension && slices.Contains(c.Roles, sdk.RoleChecker) && !c.Shadowed && !c.Incompatible && c.Name != command {
-			names = append(names, c.Name)
+		if c.Source != sdk.SourceExtension || c.Name == command {
+			continue
+		}
+		info := checkerInfo{
+			checker:    slices.Contains(c.Roles, sdk.RoleChecker),
+			compatible: !c.Incompatible,
+			shadowed:   c.Shadowed,
+		}
+		all[c.Name] = info
+		if info.checker && info.compatible && !info.shadowed {
+			installed = append(installed, c.Name)
 		}
 	}
-	slices.Sort(names)
-	return names, nil
+	slices.Sort(installed)
+	return all, installed, nil
 }
 
 // runAll runs the jobs, at most one per CPU at once, each with the
@@ -291,7 +346,7 @@ func runAll(ctx context.Context, jobs []*job, timeout time.Duration) {
 // problems about it, and reports whether it couldn't check.
 func report(out *problems.Out, stdout, stderr io.Writer, j *job) bool {
 	var dup []string // the stderr lines its problems became
-	bad := 0
+	bad, found := 0, 0
 	for rec, err := range sdk.Records(bytes.NewReader(j.stdout)) {
 		if err != nil {
 			// A line that isn't a record is skipped; a read that fails
@@ -312,6 +367,7 @@ func report(out *problems.Out, stdout, stderr io.Writer, j *job) bool {
 		if json.Unmarshal(rec.Raw, &p) != nil {
 			continue
 		}
+		found++
 		out.Seen(p)
 		dup = append(dup, stderrLines(j.prog(), p)...)
 	}
@@ -329,6 +385,13 @@ func report(out *problems.Out, stdout, stderr io.Writer, j *job) bool {
 	if bad > 0 {
 		out.Add(sdk.Problem{Rule: command + "/badOutput", Level: sdk.Warning,
 			Message: fmt.Sprintf("report %s printed %s that aren't records; left out", j.name, plural(bad, "line"))})
+	}
+	if j.failed == "" && j.code == problems.ExitProblems && found == 0 {
+		// Exit 1 means "problems found"; an empty stream says it couldn't
+		// say which. Warning by default for community checkers, failed by
+		// --strict so a gate can rely on it.
+		out.Add(sdk.Problem{Rule: command + "/noProblems", Level: sdk.Warning,
+			Message: fmt.Sprintf("report %s exited 1 but printed no problems", j.name)})
 	}
 	if j.failed != "" {
 		out.Add(sdk.Problem{Rule: command + "/checkerFailed", Level: sdk.Error,

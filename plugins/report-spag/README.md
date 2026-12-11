@@ -14,7 +14,7 @@ report-spag always passes Harper its own word list, so your editor's harper-ls d
 report plugins-setup backends
 ```
 
-This (or `prosecheck setup`, which is the same) downloads `harper-cli`, checks its sha256 against the pin, and installs it in `~/.local/share/prosecheck/backends/harper-cli-3.3.0/`. report-spag looks for it in `$THEMIS_BACKENDS`, then that folder, then `PATH`. A `harper-cli` from `PATH` whose version differs from the pin gives a warning on stderr.
+This (or `prosecheck setup`, which is the same) downloads `harper-cli`, checks its sha256 against the pin, and installs it in `~/.local/share/prosecheck/backends/harper-cli-3.3.0/`. report-spag looks for it in `$PROSECHECK_BACKENDS`, then that folder, then `PATH`. A `harper-cli` from `PATH` whose version differs from the pin gives a `spag/backendVersion` warning problem naming its path and version; `--strict` fails on it.
 
 ## Usage
 

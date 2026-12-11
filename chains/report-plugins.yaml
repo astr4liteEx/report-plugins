@@ -2,6 +2,9 @@
 # ~/.config/report-tui/chains.d/report-plugins.yaml by `report plugins-setup chains`.
 # That file is rewritten on every install: to change a chain or give it a
 # key, define one of the same name in report-tui's config.yaml.
+format: 1
+requires:
+  report_tui: ">=0.3.0 <1.0.0"
 chains:
   check-finding:
     description: Lint, spelling, style and secrets on the selected finding

@@ -13,7 +13,7 @@ import (
 	"go.yaml.in/yaml/v3"
 )
 
-// Names report-tui v0.2.0 keeps for itself (docs/config.md): its built-in
+// Names report-tui v0.3.0 keeps for itself (docs/config.md): its built-in
 // chains and its palette actions. A shipped chain with one of these names
 // would replace or shadow them. Update with the report-tui version.
 var rptTUIReserved = []string{
@@ -24,7 +24,7 @@ var rptTUIReserved = []string{
 	"check", "validate", "theme", "reload-config", "clear-history", "export-transcript", "fix-keys", "plugin-settings",
 }
 
-// The keys report-tui v0.2.0 reads in a chain and a parameter.
+// The keys report-tui v0.3.0 reads in a chain and a parameter.
 var (
 	chainKeys = []string{"description", "key", "params", "needs", "ephemeral", "display", "takeover", "notify", "steps"}
 	paramKeys = []string{"kind", "glob", "options", "default", "optional", "remember"}
@@ -81,8 +81,23 @@ func (h *Harness) checkChains() *Result {
 		return r
 	}
 	for k := range file {
-		r.check("chains/top-level", k == "chains", "only chains: is allowed in a chains.d file, not %q", k)
+		r.check("chains/top-level", k == "chains" || k == "format" || k == "requires",
+			"only chains:, format: and requires: belong in a chains.d file, not %q", k)
 	}
+	format, hasFormat := file["format"]
+	r.check("chains/format", hasFormat && format.Value == "1",
+		"a pack must declare format: 1")
+	var requires map[string]string
+	if node, ok := file["requires"]; !r.check("chains/requires", ok, "a pack must declare requires.report_tui") {
+		// no requires member: the next check is the useful failure
+	} else if err := node.Decode(&requires); !r.check("chains/requires", err == nil, "requires: %v", err) {
+		requires = nil
+	}
+	for k := range requires {
+		r.check("chains/requires-key", k == "report_tui", "unknown requires member %q", k)
+	}
+	r.check("chains/requires-report-tui", requires["report_tui"] != "",
+		"requires.report_tui is required, for example \">=0.3.0 <1.0.0\"")
 	var doc struct {
 		Chains yaml.Node `yaml:"chains"`
 	}

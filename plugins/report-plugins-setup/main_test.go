@@ -89,10 +89,45 @@ func TestChains(t *testing.T) {
 	if !strings.HasPrefix(string(got), "# Managed by report-plugins "+reportplugins.Pins().Repo) || !strings.HasSuffix(string(got), string(reportplugins.Chains)) {
 		t.Errorf("chains file:\n%s", got)
 	}
+	for _, want := range []string{"format: 1\n", "requires:\n", "report_tui:"} {
+		if !strings.Contains(string(got), want) {
+			t.Errorf("chains file has no %q:\n%s", want, got)
+		}
+	}
 	if cfgYAML, _ := os.ReadFile(filepath.Join(cfg, "report-tui", "config.yaml")); string(cfgYAML) != "theme: charm\n" {
 		t.Errorf("config.yaml changed: %q", cfgYAML)
 	}
 	if left, _ := filepath.Glob(filepath.Join(dir, ".report-plugins-*")); len(left) > 0 {
 		t.Errorf("temporary files left: %v", left)
+	}
+}
+
+// When report-tui is installed and rejects the installed pack, setup says so
+// on stderr but leaves the pack in place for a newer report-tui.
+func TestChainsWarnsWhenReportTUIRejects(t *testing.T) {
+	bin := t.TempDir()
+	script := "#!/bin/sh\necho 'needs report-tui >=9.0.0'\nexit 1\n"
+	if err := os.WriteFile(filepath.Join(bin, "report-tui"), []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+	code, stdout, stderr, _ := setup(t, "chains")
+	if code != 0 || !strings.Contains(stdout, "chains: installed at ") || !strings.Contains(stderr, "report-tui won't read the pack: needs report-tui >=9.0.0") {
+		t.Errorf("exit %d stdout %q stderr %q", code, stdout, stderr)
+	}
+}
+
+// An older report-tui without --check-chain-pack exits 2; that is not a
+// verdict on the pack.
+func TestChainsIgnoresOldReportTUI(t *testing.T) {
+	bin := t.TempDir()
+	script := "#!/bin/sh\necho 'unknown flag: --check-chain-pack'\nexit 2\n"
+	if err := os.WriteFile(filepath.Join(bin, "report-tui"), []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+	code, _, stderr, _ := setup(t, "chains")
+	if code != 0 || strings.Contains(stderr, "report-tui won't read the pack") {
+		t.Errorf("exit %d stderr %q", code, stderr)
 	}
 }

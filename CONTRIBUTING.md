@@ -42,7 +42,7 @@ A report keeps a plugin's settings in `report.yaml` under `x-<command>`; the use
 
 ### `--describe`, Go and layout
 
-- Write plugins in Go with report's `sdk` module and `sdk.Main`, which answers `--describe`, `--help` and completion. Use the shared packages in `internal/` (`rptcli`, `problems`, `settings`, `checker`) rather than repeating them.
+- Write plugins in Go with report's `sdk` module and `sdk.Main`, which answers `--describe`, `--help` and completion. Use the shared packages in `internal/` (`reportcli`, `problems`, `settings`, `checker`) rather than repeating them.
 - Each plugin's `--describe` is `plugins/report-<command>/describe.json`, embedded, with `version` filled from the `versions` file. It declares `roles` and per-kind `requires.schema_versions` (for example `{"finding": {"min": 3, "max": 3}}`) plus `requires.format`; the closed maxima are on purpose. It depends only on the binary, since report caches it.
 - Build for Linux, amd64 and arm64.
 - Each plugin lives in `plugins/report-<command>/` with its code, tests and a README: what it does, its backend and why, install, usage, settings, problems, exit codes and limits.

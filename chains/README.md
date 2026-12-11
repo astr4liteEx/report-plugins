@@ -8,6 +8,8 @@ report plugins-setup chains
 
 This writes `~/.config/report-tui/chains.d/report-plugins.yaml` (under `$XDG_CONFIG_HOME` when set), replacing the whole file. It never touches your `config.yaml`. `report plugins-setup` with no argument installs the backends too. report-tui reads the file at start-up and on `reload-config`.
 
+The pack declares `format: 1` and `requires.report_tui: ">=0.3.0 <1.0.0"`. A report-tui outside that range drops the whole file with a toast rather than loading half of it. When `report-tui` is on `PATH`, `plugins-setup chains` runs `report-tui --check-chain-pack` on the installed file and warns on stderr if it would be dropped; it leaves the file for a newer report-tui.
+
 ## The chains
 
 | Chain | Needs | What it does |
@@ -23,7 +25,9 @@ Both exports ask for `OUT`, a folder **outside** the report (`~/share/acme`, `..
 
 ## The gate
 
-`export-report` stops at `report check` when anything is an error: a broken report, a detected secret, or an error you set with `rules:` in `report.yaml`. Warnings show but don't stop it. To make warnings fail it too, set `strict` for the checker, as in `report config set x-spag.strict true`. To leave a checker out of the gate, list the ones it should run in `x-check.checkers`.
+`export-report` stops at `report check` when anything is an error: a broken report, a detected secret, an error you set with `rules:` in `report.yaml`, or a missing or incompatible expected checker. The expected set defaults to the four stock checkers, so the gate cannot shrink silently; set `x-check.checkers` to require another set, or `x-check.checkers: []` to run whatever compatible checkers are installed. Warnings show but don't stop it. To make warnings fail it too, set `strict` for the checker, as in `report config set x-spag.strict true`.
+
+`report check` is a set of independent reads, not a snapshot: `report validate` and every checker read the report separately, in parallel. A report edited during the gate can produce a mixed verdict; run it on a quiet report, and rerun after edits.
 
 `x-check.checkers` narrows only `report check` and the gate. report-tui's `c` runs every checker itself and is narrowed by `checkers:` in report-tui's own `config.yaml`.
 

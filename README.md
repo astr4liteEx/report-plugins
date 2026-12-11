@@ -24,7 +24,7 @@ report keeps a penetration test report as a plain folder of Markdown findings an
 
 ## Install
 
-You need a current [report](https://github.com/astr4liteEx/report) (report kind schema 3, report format 2; the plugins declare the exact kinds they depend on). A newer report that changes a required kind hides these plugins until a release here supports it.
+You need a current [report](https://github.com/astr4liteEx/report) (report kind schema 3, report format 2; the plugins declare the exact kinds they depend on). A newer report that changes a required kind hides these plugins from `report help` until a release here supports it; running one still warns and continues, and `report check` reports an incompatible expected checker as an error.
 
 **From a release:** download `report-plugins_<version>_linux_<arch>.tar.gz` (`amd64` or `arm64`), check it against `SHA256SUMS`, and put the `report-*` programs on your `PATH`:
 
@@ -40,18 +40,14 @@ install report-plugins_v0.1.0_linux_amd64/report-* ~/.local/bin/
 gah install astr4liteEx/report-plugins --unattended
 ```
 
-**From source** (Go 1.27): every plugin, into `$(go env GOPATH)/bin`:
-
-```sh
-go install github.com/astr4liteEx/report-plugins/plugins/...@latest
-```
-
-**From a clone** (Go 1.27): builds every plugin into `~/.local/bin`, or `$PREFIX/bin`, or a folder you pass. Name plugins after the folder to install only those:
+**From a workspace** (Go 1.27): this module builds only with sibling checkouts of `report`, `report/sdk`, `prosecheck` and `chainkit`; its `go.mod` has relative `replace` lines and its `go.work` names those folders. The module is not published for a self-contained `go install` outside that workspace. In that workspace, `scripts/install.sh` builds every plugin into `~/.local/bin`, or `$PREFIX/bin`, or a folder you pass. Name plugins after the folder to install only those:
 
 ```sh
 scripts/install.sh
 scripts/install.sh ~/bin lint spag
 ```
+
+For everyone else, use the release archive above.
 
 **Then fetch the backends and install the chains:**
 
@@ -59,7 +55,7 @@ scripts/install.sh ~/bin lint spag
 report plugins-setup
 ```
 
-This downloads rumdl, harper-cli, Vale and betterleaks at their pinned versions into `~/.local/share/prosecheck/backends/`, checking each sha256, and writes the report-tui chains to `~/.config/report-tui/chains.d/report-plugins.yaml`. The plugins look for a backend in `$THEMIS_BACKENDS`, then that folder, then `PATH`. A checker whose backend is missing exits 3 and says to run this command.
+This downloads rumdl, harper-cli, Vale and betterleaks at their pinned versions into `~/.local/share/prosecheck/backends/`, checking each sha256, and writes the report-tui chains to `~/.config/report-tui/chains.d/report-plugins.yaml`. The plugins look for a backend in `$PROSECHECK_BACKENDS`, then that folder, then `PATH`. A checker whose backend is missing exits 3 and says to run this command. A backend found elsewhere whose version differs from the pin gives a `<command>/backendVersion` warning problem naming its path and version; the checkers' `--strict` fails on it.
 
 > [!IMPORTANT]
 > The plugins are developed and tested on Linux, and releases are Linux only.
@@ -83,7 +79,7 @@ report assemble | report render-md --out ../share --client "Acme Ltd"
 report assemble | report redact --hosts | report render-md --out ../share-redacted
 ```
 
-`report check` is the gate before an export: run it in CI, or let the `export-report` chain run it for you. Each checker prints a table on a terminal and JSON Lines `problem` records in a pipe, and exits 0 for warnings only, 1 for any error and 3 when it couldn't check.
+`report check` is the gate before an export: run it in CI, or let the `export-report` chain run it for you. It requires the four stock checkers by default, so a missing or incompatible one stops the gate; set `x-check.checkers` to require a different set. It is a set of independent reads, not a snapshot: a report edited during the run can give a mixed verdict. Each checker prints a table on a terminal and JSON Lines `problem` records in a pipe, and exits 0 for warnings only, 1 for any error and 3 when it couldn't check.
 
 ## Plugins
 

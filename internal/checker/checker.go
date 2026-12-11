@@ -5,12 +5,14 @@
 package checker
 
 import (
+	"context"
 	"errors"
 	"os"
 	"strings"
 
 	"github.com/astr4liteEx/report/sdk"
 
+	"github.com/astr4liteEx/prosecheck/backend"
 	"github.com/astr4liteEx/prosecheck/doc"
 
 	"github.com/astr4liteEx/report-plugins/internal/problems"
@@ -84,6 +86,16 @@ func Docs(out *problems.Out, root string, items reportcli.Items, o Opts) ([]*doc
 		}
 	}
 	return docs, nil
+}
+
+// BackendVersion reports a backend found outside the pinned copy whose version
+// differs or can't be read as a <command>/backendVersion warning problem. The
+// message names the actual path and version, so a gate can see what ran. It
+// never stops the check; --strict fails on the warning like any other.
+func BackendVersion(ctx context.Context, out *problems.Out, command string, b *backend.Backend, versionArg string) {
+	if m := b.VersionMismatch(ctx, versionArg); m != nil {
+		out.Add(sdk.Problem{Rule: command + "/backendVersion", Level: sdk.Warning, Message: m.ProblemMessage()})
+	}
 }
 
 // Fail ends the run on err from prosecheck: a setting prosecheck can't use is

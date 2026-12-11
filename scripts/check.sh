@@ -1,6 +1,7 @@
 #!/bin/sh
-# Everything CI runs, in order: the pinned report, formatting, vet, unit tests,
-# then the conformance harness over every plugin and the chains.
+# Everything CI runs, in order: the report (a sibling checkout when present,
+# else the pinned release), formatting, vet, unit tests, then the conformance
+# harness over every plugin and the chains.
 # Usage: scripts/check.sh [-update]   (-update rewrites golden files)
 set -eu
 cd "$(dirname "$0")/.."

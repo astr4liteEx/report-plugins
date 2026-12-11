@@ -111,6 +111,15 @@ func (h *Harness) Check(p *Plugin) *Result {
 	if len(p.Spec.Backends) > 0 {
 		h.missingBackend(p, r)
 	}
+	if p.Command == "check" {
+		h.gate(p, r)
+	}
+	if p.has(sdk.RoleChecker) && len(p.Spec.Backends) > 0 {
+		h.pin(p, r)
+	}
+	if p.Command == "render-md" || p.Command == "redact" {
+		h.exportReplace(p, r)
+	}
 	return r
 }
 
@@ -882,4 +891,289 @@ func lineDiffString(want, got string) string {
 	var b strings.Builder
 	lineDiff(&b, ensureNL(want), ensureNL(got))
 	return b.String()
+}
+
+// gateBin makes a PATH folder with report and the named built plugins, for a
+// gate test that deliberately leaves one checker out or adds a fake one.
+func (h *Harness) gateBin(names ...string) (string, error) {
+	dir, err := os.MkdirTemp(h.Box.Dir, "gate-bin-")
+	if err != nil {
+		return "", err
+	}
+	for _, name := range append([]string{"report"}, names...) {
+		src := filepath.Join(h.Box.Bin, name)
+		if _, err := os.Stat(src); err != nil {
+			return "", err
+		}
+		if err := os.Symlink(src, filepath.Join(dir, name)); err != nil {
+			return "", err
+		}
+	}
+	return dir, nil
+}
+
+func (h *Harness) gateEnv(home, bin string) []string {
+	env := h.Box.Env(home, false)
+	for i := range env {
+		if strings.HasPrefix(env[i], "PATH=") {
+			env[i] = "PATH=" + bin + ":/usr/local/bin:/usr/bin:/bin"
+		}
+	}
+	return env
+}
+
+func (h *Harness) runGate(report, bin string, args ...string) (Exec, error) {
+	home, err := h.Box.NewHome()
+	if err != nil {
+		return Exec{}, err
+	}
+	return h.Box.Run(Cmd{Args: append([]string{filepath.Join(h.Box.Bin, "report-check")}, args...), Dir: report, Env: h.gateEnv(home, bin)})
+}
+
+func appendReportConfig(report, text string) error {
+	f, err := os.OpenFile(filepath.Join(report, "report.yaml"), os.O_APPEND|os.O_WRONLY, 0o644)
+	if err != nil {
+		return err
+	}
+	if _, err := f.WriteString(text); err != nil {
+		f.Close()
+		return err
+	}
+	return f.Close()
+}
+
+// cleanReport is the fixture with the planted validate errors fixed, as the
+// export chain's clean case does.
+func (h *Harness) cleanReport() (string, error) {
+	report, err := h.Box.NewReport()
+	if err != nil {
+		return "", err
+	}
+	for _, args := range [][]string{
+		{"finding", "set", "F-002", "targets", "S-12"},
+		{"finding", "remove", "--yes", "F-006"},
+		{"page", "remove", "--yes", "--cleanup", "P-001"},
+	} {
+		e, err := h.report(report, args...)
+		if err != nil {
+			return "", err
+		}
+		if e.Code != 0 {
+			return "", fmt.Errorf("report %s: exit %d: %s", strings.Join(args, " "), e.Code, firstLine(e.Stderr))
+		}
+	}
+	return report, nil
+}
+
+// gate holds report-check to the complete-gate contract: the default stock
+// set is required, an incompatible expected checker is an error, and an exit
+// 1 with no problem records is a strict failure.
+func (h *Harness) gate(p *Plugin, r *Result) {
+	// Missing stock checker: lint is absent from PATH.
+	if bin, err := h.gateBin("report-check", "report-spag", "report-style", "report-secrets"); err != nil {
+		r.fail("gate/missing", "%v", err)
+	} else if report, err := h.Box.NewReport(); err != nil {
+		r.fail("gate/missing", "%v", err)
+	} else if e, err := h.runGate(report, bin); err != nil {
+		r.fail("gate/missing", "%v", err)
+	} else {
+		r.check("gate/missing", e.Code == 1 && bytes.Contains(e.Stdout, []byte(`"rule":"check/checkerMissing"`)) && bytes.Contains(e.Stdout, []byte("the complete stock gate needs lint,")),
+			"a missing stock checker: exit %d, want checkerMissing for lint:\n%s\n%s", e.Code, e.Stdout, e.Stderr)
+	}
+
+	// Incompatible expected checker: report can describe it, but not run it.
+	if bin, err := h.gateBin("report-check"); err != nil {
+		r.fail("gate/incompatible", "%v", err)
+	} else {
+		script := `if [ "$1" = --describe ]; then echo '{"summary":"future","usage":"report future","version":"1","output":"records","roles":["checker"],"requires":{"schema_versions":{"problem":{"min":9,"max":9}}}}'; exit 0; fi
+echo ran > "$0.ran"
+exit 0`
+		if err := os.WriteFile(filepath.Join(bin, "report-future"), []byte("#!/bin/sh\n"+script+"\n"), 0o755); err != nil {
+			r.fail("gate/incompatible", "%v", err)
+		} else if report, err := h.Box.NewReport(); err != nil {
+			r.fail("gate/incompatible", "%v", err)
+		} else if err := appendReportConfig(report, "x-check:\n  checkers: [future]\n"); err != nil {
+			r.fail("gate/incompatible", "%v", err)
+		} else if e, err := h.runGate(report, bin); err != nil {
+			r.fail("gate/incompatible", "%v", err)
+		} else {
+			ran, _ := os.Stat(filepath.Join(bin, "report-future.ran"))
+			r.check("gate/incompatible", e.Code == 1 && bytes.Contains(e.Stdout, []byte(`"rule":"check/checkerIncompatible"`)) && bytes.Contains(e.Stdout, []byte("future")) && ran == nil,
+				"an incompatible expected checker: exit %d, ran=%v\n%s\n%s", e.Code, ran != nil, e.Stdout, e.Stderr)
+		}
+	}
+
+	// Exit 1 with no problem records: warning by default, failure under --strict.
+	bin, err := h.gateBin("report-check")
+	if err != nil {
+		r.fail("gate/noProblems", "%v", err)
+		return
+	}
+	silent := `if [ "$1" = --describe ]; then echo '{"summary":"silent","usage":"report silent","version":"1","output":"records","roles":["checker"],"requires":{"schema_versions":{"problem":{"min":1,"max":1}}}}'; exit 0; fi
+exit 1`
+	if err := os.WriteFile(filepath.Join(bin, "report-silent"), []byte("#!/bin/sh\n"+silent+"\n"), 0o755); err != nil {
+		r.fail("gate/noProblems", "%v", err)
+		return
+	}
+	report, err := h.cleanReport()
+	if err != nil {
+		r.fail("gate/noProblems", "%v", err)
+		return
+	}
+	if err := appendReportConfig(report, "x-check:\n  checkers: [silent]\n"); err != nil {
+		r.fail("gate/noProblems", "%v", err)
+		return
+	}
+	e, err := h.runGate(report, bin)
+	r.check("gate/noProblems", err == nil && e.Code == 0 && bytes.Contains(e.Stdout, []byte(`"rule":"check/noProblems","level":"warning"`)),
+		"a checker that exits 1 with no problems: exit %d, want 0 and a warning:\n%s\n%s", e.Code, e.Stdout, e.Stderr)
+	e, err = h.runGate(report, bin, "--strict")
+	r.check("gate/noProblems-strict", err == nil && e.Code == 1,
+		"the same checker under --strict: exit %d, want 1:\n%s\n%s", e.Code, e.Stdout, e.Stderr)
+
+	// A problem record with exit 1 is the checker doing its job: no warning.
+	noisy := `if [ "$1" = --describe ]; then echo '{"summary":"noisy","usage":"report noisy","version":"1","output":"records","roles":["checker"],"requires":{"schema_versions":{"problem":{"min":1,"max":1}}}}'; exit 0; fi
+echo '{"kind":"problem","path":"-","rule":"noisy/x","level":"warning","message":"m","command":"noisy"}'
+exit 1`
+	if err := os.WriteFile(filepath.Join(bin, "report-noisy"), []byte("#!/bin/sh\n"+noisy+"\n"), 0o755); err != nil {
+		r.fail("gate/noProblems-problem", "%v", err)
+		return
+	}
+	report, err = h.cleanReport()
+	if err != nil {
+		r.fail("gate/noProblems-problem", "%v", err)
+		return
+	}
+	if err := appendReportConfig(report, "x-check:\n  checkers: [noisy]\n"); err != nil {
+		r.fail("gate/noProblems-problem", "%v", err)
+		return
+	}
+	e, err = h.runGate(report, bin)
+	r.check("gate/noProblems-problem", err == nil && e.Code == 0 && !bytes.Contains(e.Stdout, []byte("check/noProblems")),
+		"a checker that prints a problem and exits 1: exit %d, and no noProblems:\n%s\n%s", e.Code, e.Stdout, e.Stderr)
+}
+
+// pin makes a checker's backend at the wrong version, delegating the real run
+// to the pinned copy, and holds the checker to a visible warning problem and a
+// strict failure.
+func (h *Harness) pin(p *Plugin, r *Result) {
+	name := p.Spec.Backends[0]
+	real, ok := h.Box.Found[name]
+	if !ok {
+		r.skip("pin/visible", p.Command+" backend "+name+" isn't on this machine")
+		return
+	}
+	dir, err := os.MkdirTemp(h.Box.Dir, "pin-")
+	if err != nil {
+		r.fail("pin/visible", "%v", err)
+		return
+	}
+	wrapper := fmt.Sprintf("#!/bin/sh\nif [ \"$1\" = \"--version\" ] || [ \"$1\" = \"version\" ]; then echo \"%s 9.9.9\"; exit 0; fi\nexec %s \"$@\"\n", name, shellQuote([]string{real}))
+	if err := os.WriteFile(filepath.Join(dir, name), []byte(wrapper), 0o755); err != nil {
+		r.fail("pin/visible", "%v", err)
+		return
+	}
+	report, err := h.Box.NewReport()
+	if err != nil {
+		r.fail("pin/visible", "%v", err)
+		return
+	}
+	run := Run{}
+	if len(p.Spec.Runs) > 0 {
+		run = p.Spec.Runs[0]
+	}
+	args := expand(run.Args, report, filepath.Join(filepath.Dir(report), "out"), filepath.Join(h.Root, "testdata"))
+	stdin, err := h.stdinFor(report, run.Stdin)
+	if err != nil {
+		r.fail("pin/visible", "%v", err)
+		return
+	}
+	call := func(strict bool) (Exec, error) {
+		a := slices.Clone(args)
+		if strict {
+			a = append(a, "--strict")
+		}
+		home, err := h.Box.NewHome()
+		if err != nil {
+			return Exec{}, err
+		}
+		env := h.Box.Env(home, false)
+		for i := range env {
+			if strings.HasPrefix(env[i], "PROSECHECK_BACKENDS=") {
+				env[i] = "PROSECHECK_BACKENDS=" + dir
+			}
+		}
+		c := Cmd{Args: append([]string{p.exe()}, a...), Dir: report, Env: env}
+		if stdin != nil {
+			c.Stdin = bytes.NewReader(stdin)
+		}
+		return h.Box.Run(c)
+	}
+	e, err := call(false)
+	rule := p.Command + "/backendVersion"
+	ok = err == nil && (e.Code == 0 || e.Code == 1) && bytes.Contains(e.Stdout, []byte(`"rule":"`+rule+`"`)) &&
+		bytes.Contains(e.Stdout, []byte("9.9.9")) && bytes.Contains(e.Stdout, []byte(" from "))
+	r.check("pin/visible", ok, "a backend at the wrong version: exit %d, want a %s warning with its path and version:\n%s\n%s", e.Code, rule, e.Stdout, e.Stderr)
+	if !ok {
+		return
+	}
+	e, err = call(true)
+	r.check("pin/strict", err == nil && e.Code == 1, "--strict with a pinned-version mismatch: exit %d, want 1:\n%s\n%s", e.Code, e.Stdout, e.Stderr)
+}
+
+// exportReplace runs an exporter with --force (or the redactor without it) on
+// a non-empty --out and holds it to keeping unrelated files while replacing
+// what it owns. The failed-write cases are unit tests in each plugin.
+func (h *Harness) exportReplace(p *Plugin, r *Result) {
+	if len(p.Spec.Runs) == 0 {
+		return
+	}
+	report, err := h.Box.NewReport()
+	if err != nil {
+		r.fail("export/replaces", "%v", err)
+		return
+	}
+	out := filepath.Join(filepath.Dir(report), "export-out")
+	if err := os.MkdirAll(out, 0o755); err != nil {
+		r.fail("export/replaces", "%v", err)
+		return
+	}
+	if err := os.WriteFile(filepath.Join(out, "keep.txt"), []byte("keep me"), 0o644); err != nil {
+		r.fail("export/replaces", "%v", err)
+		return
+	}
+	if p.Command == "render-md" {
+		if err := os.WriteFile(filepath.Join(out, "report.md"), []byte("old export"), 0o644); err != nil {
+			r.fail("export/replaces", "%v", err)
+			return
+		}
+		os.MkdirAll(filepath.Join(out, "evidence"), 0o755)
+	}
+	run := p.Spec.Runs[0]
+	args := expand(run.Args, report, out, filepath.Join(h.Root, "testdata"))
+	if p.Command == "render-md" && !slices.Contains(args, "--force") {
+		args = append(args, "--force")
+	}
+	stdin, err := h.stdinFor(report, run.Stdin)
+	if err != nil {
+		r.fail("export/replaces", "%v", err)
+		return
+	}
+	home, err := h.Box.NewHome()
+	if err != nil {
+		r.fail("export/replaces", "%v", err)
+		return
+	}
+	c := Cmd{Args: append([]string{p.exe()}, args...), Dir: report, Env: h.Box.Env(home, false)}
+	if stdin != nil {
+		c.Stdin = bytes.NewReader(stdin)
+	}
+	e, err := h.Box.Run(c)
+	keep, _ := os.ReadFile(filepath.Join(out, "keep.txt"))
+	ok := err == nil && e.Code == 0 && string(keep) == "keep me"
+	if p.Command == "render-md" {
+		doc, _ := os.ReadFile(filepath.Join(out, "report.md"))
+		ok = ok && string(doc) != "old export"
+	}
+	r.check("export/replaces", ok, "a non-empty --out: exit %d, keep=%q:\n%s\n%s", e.Code, keep, e.Stdout, e.Stderr)
 }
