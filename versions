@@ -4,5 +4,5 @@
 # schema 3, report format 2); this workspace uses the sibling checkout when present.
 # The backends (rumdl, harper-cli, vale, betterleaks) are pinned in the
 # prosecheck tool's own versions file; go.mod pins prosecheck.
-report-plugins: v0.1.0
-report: v0.2.0
+report-plugins: v0.2.0
+report: v0.3.0

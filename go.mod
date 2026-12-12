@@ -5,8 +5,8 @@ go 1.27.0
 toolchain go1.27.5
 
 require (
-	github.com/astr4liteEx/report v0.2.0
-	github.com/astr4liteEx/report/sdk v0.2.0
+	github.com/astr4liteEx/report v0.3.0
+	github.com/astr4liteEx/report/sdk v0.3.0
 	github.com/astr4liteEx/prosecheck v0.1.0
 	github.com/charmbracelet/x/term v0.2.2
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
