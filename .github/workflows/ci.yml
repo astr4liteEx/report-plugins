@@ -3,6 +3,7 @@ name: ci
 on:
   push:
   pull_request:
+  workflow_dispatch:
 jobs:
   check:
     uses: astr4liteEx/chainkit/.github/workflows/reusable-ci.yml@main
