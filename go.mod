@@ -2,7 +2,7 @@ module github.com/astr4liteEx/report-plugins
 
 go 1.27.0
 
-toolchain go1.27.4
+toolchain go1.27.5
 
 require (
 	github.com/astr4liteEx/report v0.2.0
