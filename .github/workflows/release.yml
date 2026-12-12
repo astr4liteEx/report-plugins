@@ -8,10 +8,14 @@ permissions:
   contents: write
 jobs:
   release:
-    uses: astr4liteEx/chainkit/.github/workflows/reusable-release.yml@rebuild
+    uses: astr4liteEx/chainkit/.github/workflows/reusable-release.yml@main
     with:
       release-name: report-plugins
       chainkit-repository: astr4liteEx/chainkit
-      chainkit-ref: rebuild
+      chainkit-ref: main
+      report-repository: astr4liteEx/report
+      report-ref: main
+      prosecheck-repository: astr4liteEx/prosecheck
+      prosecheck-ref: main
     secrets:
       chainkit-read-token: ${{ secrets.CHAINKIT_READ_TOKEN }}

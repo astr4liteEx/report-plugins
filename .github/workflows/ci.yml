@@ -5,13 +5,13 @@ on:
   pull_request:
 jobs:
   check:
-    uses: astr4liteEx/chainkit/.github/workflows/reusable-ci.yml@rebuild
+    uses: astr4liteEx/chainkit/.github/workflows/reusable-ci.yml@main
     with:
       chainkit-repository: astr4liteEx/chainkit
-      chainkit-ref: rebuild
+      chainkit-ref: main
       report-repository: astr4liteEx/report
-      report-ref: rebuild
+      report-ref: main
       prosecheck-repository: astr4liteEx/prosecheck
-      prosecheck-ref: rebuild
+      prosecheck-ref: main
     secrets:
       chainkit-read-token: ${{ secrets.CHAINKIT_READ_TOKEN }}
