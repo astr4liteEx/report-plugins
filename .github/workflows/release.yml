@@ -8,11 +8,11 @@ permissions:
   contents: write
 jobs:
   release:
-    uses: astr4liteEx/chainkit/.github/workflows/reusable-release.yml@main
+    uses: astr4liteEx/chainkit/.github/workflows/reusable-release.yml@ee93b66bb20851f1f373552652b8ee8674af7839
     with:
       release-name: report-plugins
       chainkit-repository: astr4liteEx/chainkit
-      chainkit-ref: main
+      chainkit-ref: ee93b66bb20851f1f373552652b8ee8674af7839
       report-repository: astr4liteEx/report
       report-ref: main
       prosecheck-repository: astr4liteEx/prosecheck

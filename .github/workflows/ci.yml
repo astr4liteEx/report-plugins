@@ -6,10 +6,10 @@ on:
   workflow_dispatch:
 jobs:
   check:
-    uses: astr4liteEx/chainkit/.github/workflows/reusable-ci.yml@main
+    uses: astr4liteEx/chainkit/.github/workflows/reusable-ci.yml@ee93b66bb20851f1f373552652b8ee8674af7839
     with:
       chainkit-repository: astr4liteEx/chainkit
-      chainkit-ref: main
+      chainkit-ref: ee93b66bb20851f1f373552652b8ee8674af7839
       report-repository: astr4liteEx/report
       report-ref: main
       prosecheck-repository: astr4liteEx/prosecheck
