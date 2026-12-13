@@ -41,7 +41,7 @@ scripts/install.sh
 scripts/install.sh ~/bin lint spag
 ```
 
-Part of the [suite](https://github.com/astr4liteEx/suite); once the first release is published, install it with `suite install report-plugins`.
+Part of the [suite](https://github.com/astr4liteEx/suite); install it with `suite install report-plugins`.
 
 **Then fetch the backends and install the chains:**
 
