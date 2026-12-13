@@ -31,7 +31,7 @@ This release is `v0.2.0`. You need a current [report](https://github.com/astr4li
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS
 tar xzf report-plugins_0.2.0_linux_amd64.tar.gz
-report-plugins_0.2.0_linux_amd64/install.sh --bin-dir ~/.local/bin
+sh report-plugins_0.2.0_linux_amd64/install.sh --bin-dir ~/.local/bin
 ```
 
 **From a workspace** (Go 1.27): the module builds beside sibling checkouts of `report`, `report/sdk`, `prosecheck` and `chainkit`; its `go.mod` has relative `replace` lines and its `go.work` names those folders. Use the release archive outside that workspace. In the workspace, `scripts/install.sh` builds every plugin into `~/.local/bin`, or `$PREFIX/bin`, or a folder you pass. Name plugins after the folder to install only those:
