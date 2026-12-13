@@ -14,8 +14,8 @@ jobs:
       chainkit-repository: astr4liteEx/chainkit
       chainkit-ref: 134e899dc61fdc34d49e99a90cd77c6a80f42a4a
       report-repository: astr4liteEx/report
-      report-ref: main
+      report-ref: 4bef56c78117dada5bbfaa0d7ea5e0fa1a10ab1b
       prosecheck-repository: astr4liteEx/prosecheck
-      prosecheck-ref: main
+      prosecheck-ref: 267c8a9f808c3e39528470b0520a05c0ae157f85
     secrets:
       chainkit-read-token: ${{ secrets.CHAINKIT_READ_TOKEN }}
